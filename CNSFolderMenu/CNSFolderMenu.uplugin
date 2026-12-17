@@ -1,0 +1,15 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "CNS Folder Menu",
+	"Description": "Adds Build CNS JSON to the folder right-click menu.",
+	"Category": "Modding",
+	"EnabledByDefault": true,
+	"Modules": [
+		{ "Name": "CNSFolderMenu", "Type": "Editor", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true }
+	]
+}

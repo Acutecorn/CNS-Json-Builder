@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CNS JSON Builder</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#14161b;color:#eceff4;font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif}
+h1{font-size:18px;margin:0}
+.mono,input.mono{font-family:Consolas,"JetBrains Mono",monospace}
+button{cursor:pointer}
+input,select,textarea,button{background:#12141a;color:inherit;border:1px solid #363c49;border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+input:not([type=checkbox]):not([type=file]):not([type=color]),select{width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:#5eead4;flex:none}
+button{background:#262b35;border-color:#3a4150;font-weight:500;font-size:13px}
+button:hover{border-color:#5eead4}
+button.primary{background:#5eead4;border-color:#5eead4;color:#062b27;font-weight:700;font-size:14px;padding:11px 22px}
+input[type=file]{display:none}
+.filebtn{background:#262b35;border:1px solid #3a4150;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer}
+.filebtn:hover{border-color:#5eead4}
+header.top{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid #2b303b;background:#1b1e25}
+header.top .grow{flex:1}
+.chip{border:1px solid #3a4150;border-radius:999px;padding:5px 12px;font-size:13px;background:#20242c;color:#eceff4}
+button.chip:hover{border-color:#5eead4}
+button.chip.on{background:#5eead4;border-color:#5eead4;color:#062b27;font-weight:600}
+.pathchip{font-size:12px;color:#c9cfda;overflow-wrap:anywhere}
+#status{font-size:12px;color:#a3abb8}
+.layout{display:flex;flex-wrap:wrap;gap:24px;padding:24px;align-items:flex-start}
+.side{flex:0 0 var(--sidew,260px);width:var(--sidew,260px);display:flex;flex-direction:column;gap:16px;position:sticky;top:76px;max-height:calc(100vh - 170px)}
+.jsoncard{display:flex;flex-direction:column;flex:1;min-height:120px;overflow:hidden}
+.jsoncard.closed{flex:none;min-height:0}.jsoncard.closed pre{display:none}
+.grip{position:absolute;top:0;bottom:0;right:-16px;width:8px;border-radius:4px;cursor:col-resize}
+.grip:hover,.grip.drag{background:#5eead4}
+nav{display:flex;flex-direction:column;gap:6px;flex:none}
+nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#c9cfda;text-decoration:none}
+nav a:hover{background:#262b35;color:#eceff4}
+nav a span.t{flex:1}
+nav small{color:#a3abb8;font-size:12px}
+nav .tip{margin:14px 4px 0;font-size:12px;color:#a3abb8}
+.num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2b303b;font-size:12px;font-weight:700;flex:none;color:#eceff4}
+.num.cur{background:#5eead4;color:#062b27}
+#form{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+aside{overflow:auto;flex:1 1 300px;max-width:400px;min-width:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:76px;max-height:calc(100vh - 170px)}
+.card{background:#1b1e25;border:1px solid #2b303b;border-radius:14px;padding:22px 24px}
+.card.slim{padding:18px 20px}
+.card h2{margin:0;font-size:18px;font-weight:600}
+.card.slim h2{font-size:15px}
+.sub{margin:2px 0 0;color:#a3abb8;font-size:13px}
+.cardhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.cardhead .grow{flex:1;min-width:200px}
+.outfithead{display:flex;align-items:center;gap:12px;margin:0}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{flex-wrap:wrap}.g8{gap:8px}.grow{flex:1;min-width:0}
+.wrapx{flex-wrap:wrap}
+.grid{display:grid;gap:16px 20px}
+.grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.span2{grid-column:span 2}
+@media(max-width:700px){.grid.c2,.grid.c3{grid-template-columns:1fr}.span2{grid-column:auto}}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#c9cfda;letter-spacing:.02em;margin:0}
+.lbl .cap,.cap{font-size:12px;font-weight:600;color:#c9cfda}
+.lbl>input,.lbl>select{font-weight:400;font-size:14px}
+.help{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid #6b7384;color:#b4bbc8;font-size:10px;font-weight:700;margin-left:6px;cursor:help;vertical-align:1px}
+.hint{display:block;color:#a3abb8;font-size:12.5px;font-weight:400;letter-spacing:0}
+.hint.inl{display:inline;margin-left:4px}
+.box{border:1px solid #2f343f;border-radius:12px;padding:18px 20px;background:#1b1e25}
+.box+.box,.box+.item,.item+.box{margin-top:0}
+.grp{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#a3abb8;margin:0 0 12px}
+.item{background:#20242c;border:1px solid #2f343f;border-radius:10px;padding:12px 14px}
+.item.warnb{border-color:#7a6128}
+.item .b{font-weight:600;overflow-wrap:anywhere}
+.pathline{font-size:11.5px;color:#a3abb8;overflow-wrap:anywhere}
+.meta{font-size:12px;color:#a3abb8}
+.stack{display:flex;flex-direction:column;gap:10px}
+.warn{color:#ffcf7d;background:#2c2515;border-radius:8px;padding:8px 10px;margin:10px 0 0;font-size:13px}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:6px;white-space:nowrap;display:inline-block}
+.badge.kind{width:88px;text-align:center}
+.k-shape{background:#1d3a52;color:#8fd0ff}.k-switch{background:#4a3a17;color:#ffcf7d}.k-slider{background:#382b57;color:#cdb6ff}
+.k-colour{background:#54263a;color:#ffaac6}.k-texture{background:#1d4a36;color:#8fe7b6}
+.badge.slot{background:#2b303b;color:#eceff4}
+.badge.warnbadge{background:#4a3a17;color:#ffcf7d}
+.optwrap{background:#20242c;border:1px solid #2f343f;border-radius:10px}
+.optwrap.open{border-color:#4a5163;background:#1b1e25}
+.optwrap.open.k-shape-b{border-color:#1d5a82}
+button.opthead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:12px 14px;font-size:14px}
+button.opthead:hover{background:#262b35}
+button.opthead .nm{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+button.opthead .sm{color:#a3abb8;font-size:13px}
+.optbody{padding:4px 18px 18px;display:flex;flex-direction:column;gap:16px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid #6b7384;flex:none}
+input[type=color]{width:56px;height:56px;padding:2px;border-radius:12px;cursor:pointer;flex:none}
+input.scrub{cursor:ew-resize;touch-action:none;-moz-appearance:textfield;appearance:textfield}
+input.scrub:focus{cursor:text}
+input.scrub::-webkit-inner-spin-button{display:none}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px;overflow-wrap:anywhere}
+.tick{display:flex;align-items:center;gap:10px;padding:4px 0}
+.tick label{margin:0}
+details{margin:0}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"\25B8";color:#a3abb8;font-size:12px}
+details[open]>summary::before{content:"\25BE"}
+details.panel{background:#20242c;border:1px solid #2f343f;border-radius:10px;padding:12px 14px;margin-top:10px}
+details.panel:first-child{margin-top:0}
+details.panel.nowarn{}
+summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.adv{border:1px solid #2f343f;border-radius:10px;padding:12px 16px;background:#20242c}
+details.adv>summary{font-weight:600}
+details.adv>summary .hint{display:inline;margin-left:4px}
+details>.inner{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.cap.scalar{color:#cdb6ff;font-size:12px;font-weight:700;letter-spacing:.06em;margin-bottom:4px}
+.cap.vector{color:#ffaac6;font-size:12px;font-weight:700;letter-spacing:.06em;margin-bottom:4px}
+.tbl{border:1px solid #2f343f;border-radius:10px;overflow:hidden;margin-top:18px}
+.tbl .tr{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:12px;padding:8px 14px;align-items:center;border-top:1px solid #2f343f}
+.tbl .tr.th{background:#20242c;border-top:0;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#a3abb8}
+.tbl details summary{padding:10px 14px;color:#a3abb8;font-weight:500;font-size:13px;border-top:1px solid #2f343f}
+.tbl details .tr:first-of-type{border-top:1px solid #2f343f}
+#problems{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13px}
+#problems li{display:flex;gap:10px;align-items:flex-start}
+#problems li::before{content:"";flex:none;margin-top:6px;width:8px;height:8px;border-radius:50%;background:#ffcf7d}
+#problems li.ok::before{background:#5eead4}
+pre{margin:12px 0 0;overflow:auto;background:#12141a;padding:12px 14px;border-radius:8px;font-size:12px;line-height:1.6;color:#c9cfda;flex:1;min-height:120px}
+footer.save{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:14px 24px;background:#1b1e25;border-top:1px solid #2b303b;z-index:5}
+footer.save .lbl.f1{flex:0 1 300px}
+footer.save .lbl.f2{flex:1 1 380px}
+footer.save .suffix{color:#a3abb8;font-size:13px;white-space:nowrap;font-weight:400}
+#saved{flex:1 1 100%;font-size:12px;color:#a3abb8;margin:-6px 0 0;min-height:1em}
+.line{border:0;border-top:1px solid #2f343f;margin:6px 0}
+.empty{color:#a3abb8;font-size:13px;margin:0}
+.addrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;justify-content:space-between}
+.addrow select{width:auto;min-width:240px}
+.rm{align-self:flex-start}
+@media(max-width:1100px){.side{position:static;flex:1 1 100%;width:auto;max-height:none}.grip{display:none}nav{flex-direction:row;flex-wrap:wrap}nav .tip{display:none}aside{position:static;max-height:none;max-width:none;flex:1 1 100%}}
+.tip-pop{position:fixed;z-index:50;display:none;max-width:280px;background:#0f1013;border:1px solid #4a5163;color:#eceff4;padding:8px 10px;border-radius:8px;font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1.4;pointer-events:none;box-shadow:0 6px 20px #0008}
+button:disabled{opacity:.4;cursor:default}button:disabled:hover{border-color:#3a4150}
+#changes{list-style:none;margin:12px 0 0;padding:0;max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#changes button{width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 8px;font-size:12.5px;font-weight:400;color:#c9cfda}
+#changes button:hover{background:#20242c}
+#changes button.cur{background:#262b35;color:#eceff4;font-weight:600}
+.card{scroll-margin-top:80px}
+input.locked{background:#181a20;color:#a3abb8;cursor:not-allowed}
+.combo{position:relative}
+.combo-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:240px;overflow:auto;display:none;background:#0f1013;border:1px solid #4a5163;border-radius:8px;box-shadow:0 6px 20px #0008}
+.combo.open .combo-list{display:block}
+.combo-list div{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
+.combo-list div.act,.combo-list div:hover{background:#262b35}
+.combo-list div.empty{cursor:default;color:#a3abb8;font-size:13px}
+.combo-list small{display:block;color:#a3abb8;font-size:11.5px}
+button.addtex{width:100%;border-style:dashed;padding:10px;margin-top:12px}
+.kindnote{display:block;color:#a3abb8;font-size:12px;font-weight:400}
+.intro{background:#20242c;border:1px solid #2f343f;border-radius:10px;padding:12px 14px;color:#c9cfda;font-size:13px;margin:0 0 16px}
+input.search{max-width:280px;margin-bottom:12px}
+.dropzone{border:1px dashed #4a5163;border-radius:10px;padding:12px 14px;color:#a3abb8;font-size:13px;font-weight:400;cursor:pointer;text-align:center}
+.dropzone:hover,.dropzone.over{border-color:#5eead4;color:#eceff4}
+#dropmsg{display:none;position:fixed;inset:0;z-index:60;background:#14161bdd;align-items:center;justify-content:center;pointer-events:none}
+#dropmsg div{border:2px dashed #5eead4;border-radius:16px;padding:32px 44px;font-size:16px;text-align:center;background:#1b1e25;max-width:520px}
+body.dropping #dropmsg{display:flex}
+.advline{display:flex;align-items:center;gap:10px;color:#c9cfda}
+</style></head><body>
+<header class="top"><h1>CNS JSON Builder</h1>
+<span class="chip mono pathchip" id="folders"></span>
+<span class="grow"></span>
+<span id="status" role="status"></span>
+<button id="refresh" type="button" title="Rescan the folder in Unreal and update the lists, keeping your form">Refresh from Unreal</button>
+<label class="filebtn">Open existing JSON<input type="file" id="open" accept=".json"></label>
+<button id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button><button id="redo" type="button" title="Redo (Ctrl+Y)">Redo</button><button id="reset" type="button">Start over</button></header>
+<div class="layout">
+<div class="side" id="side">
+<nav aria-label="Sections">
+<a href="#s1"><span class="num cur">1</span><span class="t">Outfit details</span></a>
+<a href="#s2"><span class="num">2</span><span class="t">Models</span><small id="n2"></small></a>
+<a href="#s3"><span class="num">3</span><span class="t">Shape keys</span><small id="n3"></small></a>
+<a href="#s4"><span class="num">4</span><span class="t">Materials</span><small id="n4"></small></a>
+<a href="#s5"><span class="num">5</span><span class="t">Textures</span><small id="n5"></small></a>
+<a href="#s6"><span class="num">6</span><span class="t">Player options</span><small id="n6"></small></a>
+<p class="tip">Hover the <span class="help" style="margin-left:0">?</span> next to a field to see what it does.</p>
+</nav>
+<div class="card slim jsoncard"><div class="row" style="justify-content:space-between"><h2>Live JSON</h2><span class="row" style="gap:8px"><span class="meta">read only</span><button id="jsontoggle" type="button">Hide</button></span></div><pre id="preview"></pre></div>
+<div class="grip" id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+</div>
+<div id="form"></div>
+<aside aria-label="Checks and preview">
+<div class="card slim"><h2>Check before saving</h2><ul id="problems"></ul></div>
+<div class="card slim"><h2>Changes</h2><ul id="changes"></ul></div>
+</aside>
+</div>
+<footer class="save">
+<label class="lbl f1"><span>File name</span><span class="row" style="gap:8px"><input id="fname" placeholder="MyOutfit"><span class="suffix">.dekcns.json</span></span></label>
+<label class="lbl f2"><span>Save folder <span class="help" tabindex="0" data-tip="Where the .dekcns.json is written. Leave empty to use a normal browser download.">?</span></span><span class="row" style="gap:8px"><input id="sdir" class="mono" style="font-size:12.5px" placeholder="Full folder path, e.g. D:\Mods\Cosmetics (empty = browser download)"><button id="browse" type="button">Browse...</button></span></label>
+<button id="save" class="primary" type="button">Save .dekcns.json</button>
+<p id="saved" role="status"></p>
+</footer>
+<div id="dropmsg"><div><b>Drop a .json file</b><br><span class="meta">An FModel material export adds all its parameters. A .dekcns.json opens as the form.</span></div></div>
+<datalist id="dl-mesh"></datalist><datalist id="dl-mat"></datalist><datalist id="dl-tex"></datalist>
+<datalist id="dl-phys"></datalist><datalist id="dl-abp"></datalist><datalist id="dl-morph"></datalist><datalist id="dl-param"></datalist>
+<datalist id="dl-req"><option value="None"><option value="TachyonDLC"><option value="DeluxeDLC"><option value="NikkeDLC"><option value="NierDLC"></datalist>
+<script>
+"use strict";
+const SCAN = /*__SCAN__*/null || {modName:"MyMod",folders:[],meshes:[],materials:{},textures:[],physics:[],animBPs:[]};
+const KEY = "cns-builder3:" + SCAN.folders.join("|");
+
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids){
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k.startsWith("aria-") ? node.setAttribute(k, v) : (node[k] = v);
+  node.append(...kids.filter(k => k !== null && k !== undefined));
+  return node;
+}
+const meshInfo = path => SCAN.meshes.find(m => m.path === path);
+const withAttrs = (node, attrs) => { for (const [k, v] of Object.entries(attrs)) k.startsWith("aria-") ? node.setAttribute(k, v) : (node[k] = v); return node; };
+const unique = a => [...new Set(a)].filter(Boolean);
+
+function variantFor(mesh){
+  return {Mesh: mesh ? mesh.path : "", Name: mesh ? mesh.path.split(".").pop() : "", PonyPhysics: "",
+    HiddenMats: [], Materials: mesh ? mesh.slots.map(s => s.material) : [], Parameters: []};
+}
+function emptyConfigs(){return {ShapeKeys:[],MaterialToggles:[],ScalarControls:[],VectorControls:[],TextureOptions:[]};}
+const morphNames = meshes => [...new Set(meshes.flatMap(m => m.morphs))];
+const shapeKey = name => ({DisplayName:name, Description:name + " shape key", ShapeKeyName:name, Min:0, Max:1, Step:0.01, Value:0});
+function newOutfit(){
+  const outfit = {UniqueFitID: SCAN.modName, DisplayName: SCAN.modName, Description: "", CharacterID: "EVE",
+    FitMeshType: "Body", MeshSubType: "", Requirement: "None", OutfitTypes: [], OutfitImage: "",
+    AnimationBP: "", PonyPhysics: "", advanced: false,
+    variants: [variantFor(SCAN.meshes[0])],
+    UserConfigs: emptyConfigs()};
+  outfit.UserConfigs.ShapeKeys = morphNames(SCAN.meshes.slice(0, 1)).map(shapeKey);
+  return outfit;
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+// Every launch from Unreal gets a new token. A remembered form that came from an opened file (or points at meshes
+// outside this folder) belongs to the last launch, so a new launch starts from the scan instead of bringing it back.
+const SESSION = SCAN.refresh ? SCAN.refresh.token : "";
+const insideScanned = path => SCAN.folders.some(f => path.startsWith(f.replace(/\/$/, "") + "/"));
+let startedFresh = false;
+if (state && state.outfits && SESSION && state.launch !== SESSION &&
+    (state.imported || state.outfits.some(o => o.variants.some(v => v.Mesh && SCAN.meshes.length && !insideScanned(v.Mesh))))) {
+  state = null;
+  startedFresh = true;
+}
+if (!state || !state.outfits) state = {outfits: [newOutfit()]};
+state.launch = SESSION;
+
+// A remembered form may point at meshes that were deleted or renamed in Unreal.
+let pruned = 0;
+function pruneMissingMeshes(){
+  if (!SCAN.meshes.length) return;
+  const here = new Set(SCAN.meshes.map(m => m.path));
+  for (const outfit of state.outfits) {
+    const before = outfit.variants.length;
+    // only meshes that lived in the scanned folder can be "gone"; a model from an opened file for another folder stays
+    outfit.variants = outfit.variants.filter(v => !v.Mesh || here.has(v.Mesh) || !insideScanned(v.Mesh));
+    pruned += before - outfit.variants.length;
+    if (!outfit.variants.length) outfit.variants.push(variantFor(SCAN.meshes[0]));
+  }
+}
+pruneMissingMeshes();
+applyFModel();
+
+/* ---------- output ---------- */
+function toJson(outfit){
+  const out = {};
+  for (const k of ["UniqueFitID","Requirement","DisplayName","Description","CharacterID","FitMeshType"]) out[k] = outfit[k];
+  if (outfit.FitMeshType === "Hair" && outfit.MeshSubType) out.MeshSubType = outfit.MeshSubType;
+  if (outfit.FitMeshType === "Body" && outfit.OutfitTypes.length) out.OutfitTypes = outfit.OutfitTypes;
+  for (const k of ["OutfitImage","AnimationBP","PonyPhysics"]) if (outfit[k]) out[k] = outfit[k];
+  const names = outfit.variants.map(v => v.Name);
+  if (names.length > 1 && names.some(Boolean)) out.OutfitNames = names;
+  if (outfit.advanced) out.OutfitDatas = outfit.variants.map(v => {
+    const d = {Mesh: v.Mesh};
+    if (v.Materials.some(Boolean)) d.Materials = v.Materials;
+    if (v.PonyPhysics) d.PonyPhysics = v.PonyPhysics;
+    if (v.HiddenMats.length) d.HiddenMats = v.HiddenMats;
+    if (v.Parameters.length) d.Parameters = v.Parameters.map(p => ({MaterialIndex:p.MaterialIndex,
+      LayerIndex:p.LayerIndex, ParamType:p.ParamType, ParamName:p.ParamName, Association:p.Association, Value:p.Value}));
+    return d;
+  });
+  else out.OutfitPaths = outfit.variants.map(v => v.Mesh);
+  if (Object.values(outfit.UserConfigs).some(a => a.length)) {
+    out.UserConfigs = {};
+    for (const [group, list] of Object.entries(outfit.UserConfigs))
+      out.UserConfigs[group] = list.map(c => {const o = Object.assign({}, c); if (!o.ControlledBy) delete o.ControlledBy; return o;});
+  }
+  return out;
+}
+
+function materialWarnings(v){
+  const info = meshInfo(v.Mesh);
+  if (!info) return [];
+  const name = info.path.split(".").pop();
+  if (!info.slots.length) return [name + " has no material slots."];
+  return info.slots.map((slot, i) => slot.material ? null :
+    name + ": material slot " + i + (slot.name ? " (" + slot.name + ")" : "") + " has no material assigned.").filter(Boolean);
+}
+
+function problems(){
+  const found = [], ids = new Set();
+  state.outfits.forEach((o, i) => {
+    const at = "Outfit " + (i + 1) + ": ";
+    if (!o.UniqueFitID) found.push(at + "UniqueFitID is empty.");
+    if (ids.has(o.UniqueFitID)) found.push(at + "UniqueFitID is used twice.");
+    ids.add(o.UniqueFitID);
+    for (const k of ["DisplayName","Description","OutfitImage"]) if (!o[k]) found.push(at + k + " is empty.");
+    if (!o.variants.length) found.push(at + "add at least one model.");
+    o.variants.forEach((v, n) => {
+      if (!v.Mesh) found.push(at + "model " + (n + 1) + " has no mesh.");
+      materialWarnings(v).forEach(w => found.push(at + w));
+      if (v.Mesh && SCAN.meshes.length && !meshInfo(v.Mesh)) found.push(at + "model " + (n + 1) + " uses " + v.Mesh.split(".").pop() + ", which was not found in the scanned folder (a different folder, renamed, moved or deleted).");
+      if (!o.advanced) return;
+      if (v.Materials.some(Boolean) && !v.Materials.every(Boolean)) found.push(at + "model " + (n + 1) + " has an empty material slot.");
+      v.Parameters.forEach(p => { if (!p.ParamName) found.push(at + "a parameter has no ParamName."); });
+    });
+    for (const [group, list] of Object.entries(o.UserConfigs)) list.forEach(c => {
+      const name = at + group + " '" + c.DisplayName + "'";
+      if (c.ControlledBy && !list.some(x => x !== c && x.DisplayName === c.ControlledBy)) found.push(name + " is ControlledBy '" + c.ControlledBy + "', which does not exist.");
+      if (!c.DisplayName) found.push(at + group + " entry has no DisplayName.");
+      if (group === "ShapeKeys" && !c.ShapeKeyName) found.push(name + " has no ShapeKeyName.");
+      if ("ParamName" in c && !c.ParamName) found.push(name + " has no ParamName.");
+      if (group === "TextureOptions") {
+        if (!c.Textures.length) found.push(name + " has no textures.");
+        if (c.Textures.some(t => !t)) found.push(name + " has an empty texture.");
+        const boss = list.find(x => x !== c && x.DisplayName === c.ControlledBy);
+        if (boss && boss.Textures.length !== c.Textures.length) found.push(name + " needs as many textures as '" + boss.DisplayName + "'.");
+      }
+    });
+  });
+  return unique(found);
+}
+
+const output = () => JSON.stringify(state.outfits.map(toJson), null, 4);
+function refresh(){
+  $("preview").textContent = output();
+  const found = problems();
+  $("problems").replaceChildren(...(found.length ? found.map(p => el("li", {textContent: p})) : [el("li", {className: "ok", textContent: "No problems found."})]));
+  const o = state.outfits[0];
+  if (o) {
+    const names = morphNames(o.variants.map(v => meshInfo(v.Mesh)).filter(Boolean));
+    const warns = o.variants.reduce((n, v) => n + materialWarnings(v).length, 0);
+    const n4 = $("n4");
+    $("n2").textContent = String(o.variants.length);
+    $("n3").textContent = o.UserConfigs.ShapeKeys.filter(c => names.includes(c.ShapeKeyName)).length + " of " + names.length;
+    n4.textContent = warns ? warns + (warns === 1 ? " warning" : " warnings") : "";
+    n4.className = warns ? "badge warnbadge" : "";
+    $("n5").textContent = String(o.UserConfigs.TextureOptions.length);
+    $("n6").textContent = String(Object.values(o.UserConfigs).reduce((n, a) => n + a.length, 0) - o.UserConfigs.TextureOptions.length);
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  record();
+}
+
+/* ---------- form helpers ---------- */
+const changed = rebuild => rebuild ? render() : refresh();
+function field(label, control, tip){
+  const tag = control.tagName === "DIV" ? "div" : "label";
+  return el(tag, {className: "lbl"}, el("span", {className: "cap"}, label, tip ? helpIcon(tip) : null), control);
+}
+function text(obj, key, list, rebuild){
+  const i = el("input", {value: obj[key] || ""});
+  if (list) i.setAttribute("list", list);
+  i.oninput = () => { obj[key] = i.value.trim() === "" ? "" : i.value; refresh(); };
+  if (rebuild) i.onchange = () => setTimeout(render);  // after focus has moved
+  return i;
+}
+function number(obj, key, whole){
+  const i = el("input", {type: "number", step: whole ? 1 : "any", value: obj[key]});
+  i.oninput = () => { if (i.value !== "") { obj[key] = whole ? Math.trunc(+i.value) : +i.value; refresh(); } };
+  return i;
+}
+function select(obj, key, options, rebuild){
+  const s = el("select", {}, ...options.map(o => el("option", {value: o, textContent: o || "(none)"})));
+  s.value = obj[key] === undefined ? "" : obj[key];
+  s.onchange = () => { obj[key] = s.value; changed(rebuild); };
+  return s;
+}
+function textureSelect(obj, key){
+  const paths = unique([...SCAN.textures, obj[key]]);  // keeps a path from an opened file
+  const s = el("select", {}, el("option", {value: "", textContent: paths.length ? "(choose an image)" : "No images found in this folder"}),
+    ...paths.map(p => el("option", {value: p, textContent: p.split(".").pop() + "  -  " + p.slice(0, p.lastIndexOf("/"))})));
+  s.value = obj[key] || "";
+  s.onchange = () => { obj[key] = s.value; refresh(); };
+  return s;
+}
+function check(value, set, rebuild){
+  const c = el("input", {type: "checkbox", checked: value});
+  c.onchange = () => { set(c.checked); changed(rebuild); };
+  return c;
+}
+function button(label, action){ return el("button", {type: "button", textContent: label, onclick: () => { action(); render(); }}); }
+const remove = (list, i) => button("Remove", () => list.splice(i, 1));
+function vector(arr, count){
+  return el("div", {className: "grid c4"}, ...Array.from({length: count || 4}, (_, i) => number(arr, i)));
+}
+
+/* ---------- parameters from the scan or an FModel export ---------- */
+function paramsFor(variant, index){
+  const mats = variant && variant.Materials[index] ? [variant.Materials[index]]
+    : unique(SCAN.meshes.map(m => m.slots[index] && m.slots[index].material));
+  return mats.flatMap(m => SCAN.materials[m] || []);
+}
+function softPath(ref){
+  if (!ref || !ref.ObjectPath) return "";
+  const pkg = ref.ObjectPath.replace(/\.\d+$/, "").replace(/^[^\/]+\/Content\//, "/Game/").replace(/^\/?Game\/Content\//, "/Game/");
+  return pkg + "." + pkg.split("/").pop();
+}
+function fmodelParams(json){
+  const out = [];
+  for (const item of [].concat(json)) {
+    const props = item.Properties || {};
+    for (const type of ["Scalar","Vector","Texture"]) for (const p of props[type + "ParameterValues"] || []) {
+      const info = p.ParameterInfo || {}, raw = p.ParameterValue;
+      const association = /Layer/.test(info.Association) ? "Layer" : /Blend/.test(info.Association) ? "Blend" : "Global";
+      out.push({type, name: info.Name || p.ParameterName, association,
+        layer: association === "Global" ? -1 : (info.Index || 0),
+        value: type === "Vector" ? [raw.R, raw.G, raw.B, raw.A] : type === "Texture" ? softPath(raw) : raw});
+    }
+  }
+  return out;
+}
+function paramKey(p){ return [p.type, p.name, p.association, p.layer].join("|"); }
+function mergeParams(path, params){
+  const have = new Set((SCAN.materials[path] || []).map(paramKey));
+  const fresh = params.filter(p => !have.has(paramKey(p)));
+  SCAN.materials[path] = fresh.concat(SCAN.materials[path] || []);
+  return fresh;
+}
+function addFModel(path, json){
+  const params = fmodelParams(json);
+  if (!params.length) throw new Error("No material parameters found in that file.");
+  const fresh = mergeParams(path, params);
+  state.fmodel = state.fmodel || {};
+  state.fmodel[path] = (state.fmodel[path] || []).concat(fresh);  // remembered, so Refresh does not lose them
+  return fresh.length;
+}
+function applyFModel(){ for (const [path, params] of Object.entries(state.fmodel || {})) mergeParams(path, params); }
+async function loadFModelFile(file, path){
+  try {
+    const added = addFModel(path, JSON.parse(await file.text()));
+    $("status").textContent = "Loaded " + added + " new parameter(s) for " + path.split(".").pop() + " from " + file.name;
+    render();
+  } catch (e) { alert("Could not read that file: " + e.message); }
+}
+function fmodelButton(path){
+  const input = el("input", {type: "file", accept: ".json"});
+  input.onchange = async () => { await loadFModelFile(input.files[0], path); input.value = ""; };
+  const zone = el("div", {className: "dropzone", tabIndex: 0}, "Drop the material's FModel .json here, or click to choose", input);
+  zone.dataset.material = path;
+  zone.onclick = e => { if (e.target !== input) input.click(); };
+  zone.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
+  return zone;
+}
+function picker(params, apply){
+  const s = el("select", {}, el("option", {value: "", textContent: params.length ? "Fill from material parameter... (" + params.length + " found)" : "No parameters found: type the name"}),
+    ...params.map((p, i) => el("option", {value: i, textContent: p.type + " | " + p.name + " | " + p.association + " " + p.layer})));
+  s.onchange = () => { if (s.value !== "") { apply(params[s.value]); render(); } };
+  return s;
+}
+function defaultValue(type){ return type === "Scalar" ? 0 : type === "Vector" ? [1,1,1,1] : ""; }
+
+/* ---------- sections ---------- */
+function parameterRow(variant, p, i){
+  const typeSelect = select(p, "ParamType", ["Scalar","Vector","Texture"]);
+  typeSelect.onchange = () => { p.ParamType = typeSelect.value; p.Value = defaultValue(p.ParamType); render(); };
+  const value = p.ParamType === "Scalar" ? number(p, "Value") : p.ParamType === "Vector" ? vector(p.Value) : text(p, "Value", "dl-tex");
+  const mat = number(p, "MaterialIndex", true); mat.onchange = () => render();
+  return el("div", {className: "item stack"},
+    field("MaterialIndex", mat),
+    picker(paramsFor(variant, p.MaterialIndex), s => Object.assign(p, {ParamType: s.type, ParamName: s.name,
+      Association: s.association, LayerIndex: s.layer, Value: s.value === null ? defaultValue(s.type) : structuredCopy(s.value)})),
+    field("ParamType", typeSelect), field("ParamName", text(p, "ParamName", "dl-param")),
+    field("Association", select(p, "Association", ["Layer","Blend","Global"])),
+    field("LayerIndex", number(p, "LayerIndex", true)), field("Value", value), remove(variant.Parameters, i));
+}
+const structuredCopy = v => JSON.parse(JSON.stringify(v));
+
+const KINDS = {
+  ShapeKeys: {badge: "SHAPE KEY", cls: "k-shape", noun: "Shape key slider", plain: "Body slider"},
+  MaterialToggles: {badge: "SWITCH", cls: "k-switch", noun: "On/off switch for a material", plain: "Show/hide switch"},
+  ScalarControls: {badge: "SLIDER", cls: "k-slider", noun: "Number slider for a material", plain: "Number slider"},
+  VectorControls: {badge: "COLOUR", cls: "k-colour", noun: "Colour for a material", plain: "Colour picker"},
+  TextureOptions: {badge: "TEXTURE", cls: "k-texture", noun: "Texture choice", plain: "Texture selector"}
+};
+const BLANK = {
+  ShapeKeys: () => ({DisplayName:"", Description:"", ShapeKeyName:"", Min:0, Max:1, Step:0.01, Value:0.5}),
+  MaterialToggles: () => ({DisplayName:"", Description:"", MaterialIndex:0, Value:true}),
+  ScalarControls: () => ({DisplayName:"", Description:"", ParamName:"", Association:"Global", LayerIndex:-1, MaterialIndex:0, Min:0, Max:1, Step:0.01, Value:1}),
+  VectorControls: () => ({DisplayName:"", Description:"", ParamName:"", Association:"Global", LayerIndex:-1, MaterialIndex:0,
+    Min:[0,0,0,0], Max:[1,1,1,1], Step:[0.01,0.01,0.01,0.01], Sliders:[true,true,true,false], Value:[1,1,1,1]}),
+  TextureOptions: () => ({DisplayName:"", Description:"", MaterialIndex:0, Association:"Global", ParamName:"BaseColor", LayerIndex:-1, OptionNames:[], Textures:[], Value:0})
+};
+
+/* ---------- layout helpers ---------- */
+const helpIcon = tip => {
+  const icon = el("span", {className: "help", textContent: "?", tabIndex: 0, "aria-label": tip});
+  icon.dataset.tip = tip;
+  return icon;
+};
+const hint = message => el("span", {className: "hint", textContent: message});
+const grid = (cols, ...kids) => el("div", {className: "grid c" + cols}, ...kids);
+function grp(title, ...kids){ return el("div", {className: "box"}, el("p", {className: "grp", textContent: title}), ...kids); }
+function card(id, n, title, sub, actions, ...kids){
+  return el("section", {className: "card", id}, el("div", {className: "cardhead"},
+    el("span", {className: "num", textContent: n}),
+    el("div", {className: "grow"}, el("h2", {textContent: title}), el("p", {className: "sub", textContent: sub})),
+    ...(actions || [])), ...kids);
+}
+function chip(label, on, set){
+  const b = el("button", {type: "button", className: "chip" + (on ? " on" : ""), textContent: label});
+  b.setAttribute("aria-pressed", String(!!on));
+  b.onclick = () => { set(!on); render(); };
+  return b;
+}
+const panelState = new Map();
+function panel(id, title, open0, ...kids){
+  const open = panelState.has(id) ? panelState.get(id) : open0;
+  const head = typeof title === "string" ? el("summary", {textContent: title}) : el("summary", {}, ...title);
+  const d = el("details", {className: "panel", open}, head, el("div", {className: "inner"}, ...kids));
+  d.ontoggle = () => panelState.set(id, d.open);
+  return d;
+}
+function adv(id, title, note, ...kids){
+  const open = panelState.get(id) || false;
+  const d = el("details", {className: "adv", open}, el("summary", {}, title, note ? hint(note) : null), el("div", {className: "inner"}, ...kids));
+  d.ontoggle = () => panelState.set(id, d.open);
+  return d;
+}
+function tick(label, on, set){ return el("label", {className: "tick"}, check(on, set, true), el("span", {textContent: label})); }
+function uniqueName(list, wanted){
+  let name = wanted, n = 2;
+  while (list.some(c => c.DisplayName === name)) name = wanted + " " + n++;
+  return name;
+}
+
+/* ---------- models ---------- */
+function advancedModel(outfit, v){
+  const info = meshInfo(v.Mesh);
+  const kids = [field("Ponytail physics", text(v, "PonyPhysics", "dl-phys"), "Physics asset for this model only.")];
+  const count = Math.max(v.Materials.length, info ? info.slots.length : 0);
+  for (let i = 0; i < count; i++) {
+    const hidden = check(v.HiddenMats.includes(i), on => {
+      v.HiddenMats = v.HiddenMats.filter(x => x !== i); if (on) v.HiddenMats.push(i); v.HiddenMats.sort((a,b) => a-b); });
+    const mat = text(v.Materials, i, "dl-mat", true);
+    kids.push(field("Slot " + i + (info && info.slots[i] && info.slots[i].name ? ", " + info.slots[i].name : ""),
+      el("div", {className: "row"}, mat, el("label", {className: "tick"}, hidden, el("span", {textContent: "hide"})))));
+    if (v.Materials[i]) kids.push(field("Load FModel JSON for this material", fmodelButton(v.Materials[i])));
+  }
+  kids.push(el("div", {className: "row wrap g8"},
+    button("+ Material slot", () => v.Materials.push("")),
+    button("- Material slot", () => v.Materials.pop())));
+  kids.push(...v.Parameters.map((p, i) => parameterRow(v, p, i)));
+  kids.push(button("+ Parameter", () => v.Parameters.push({MaterialIndex:0, LayerIndex:0, ParamType:"Texture",
+    ParamName:"", Association:"Layer", Value:""})));
+  return el("div", {className: "stack", style: "margin-top:12px"}, ...kids);
+}
+function modelItem(outfit, v, n){
+  const info = meshInfo(v.Mesh);
+  const warns = materialWarnings(v);
+  const lost = SCAN.meshes.length && v.Mesh && !info;
+  let where;
+  if (info) where = el("div", {className: "mono pathline", textContent: v.Mesh});
+  else {
+    const mesh = text(v, "Mesh", "dl-mesh");
+    mesh.placeholder = "/Game/OutfitMods/.../MyMesh.MyMesh";
+    mesh.onchange = () => { const m = meshInfo(v.Mesh); if (m) v.Materials = m.slots.map(s => s.material); render(); };
+    where = field("Mesh path", mesh, "Full asset path of the mesh.");
+  }
+  const meta = info ? info.slots.length + " material slot" + (info.slots.length === 1 ? "" : "s") + " · " + info.morphs.length + " shape key" + (info.morphs.length === 1 ? "" : "s") : "";
+  const item = el("div", {className: "item" + (warns.length || lost ? " warnb" : "")},
+    el("div", {className: "row wrapx"},
+      el("div", {className: "grow", style: "flex:1 1 220px"}, el("div", {className: "b", textContent: v.Mesh.split(".").pop() || "(no mesh chosen)"}), where),
+      el("span", {className: "meta", textContent: meta}),
+      el("div", {style: "flex:0 0 200px"}, field("Model name", text(v, "Name"), "Name players see when switching between models. Only used when there is more than one.")),
+      button("Remove", () => outfit.variants.splice(n, 1))));
+  warns.forEach(w => item.append(el("p", {className: "warn", textContent: w + " Assign one in Unreal and press Refresh, or fill it in with the Advanced option below."})));
+  if (lost) item.append(el("p", {className: "warn", textContent: "This mesh path was not found in the scanned folder. If you opened a file made for another folder, or the mesh was renamed, moved or deleted, fix the path above or remove the model. If the path is correct you can leave it as it is, but the material and shape key lists will be empty for it."}));
+  if (outfit.advanced) item.append(advancedModel(outfit, v));
+  return item;
+}
+function variantAdder(o){
+  const used = new Set(o.variants.map(v => v.Mesh));
+  const free = SCAN.meshes.filter(m => !used.has(m.path));
+  const s = el("select", {"aria-label": "Add additional model"}, el("option", {value: "", textContent: free.length ? "+ Add additional model..." : "+ Add additional model (no unused models found)"}),
+    ...free.map(m => el("option", {value: m.path, textContent: m.path.split(".").pop()})),
+    el("option", {value: "__blank", textContent: "Other model (type its path)"}));
+  s.onchange = () => {
+    if (!s.value) return;
+    o.variants.push(variantFor(s.value === "__blank" ? undefined : meshInfo(s.value)));
+    render();
+  };
+  return s;
+}
+
+/* ---------- shape keys ---------- */
+function shapeKeysCard(o, index){
+  const list = o.UserConfigs.ShapeKeys;
+  const used = o.variants.map(v => meshInfo(v.Mesh)).filter(Boolean);
+  const names = morphNames(used);
+  const has = name => list.some(c => c.ShapeKeyName === name);
+  const add = name => { if (!has(name)) list.push(Object.assign(shapeKey(name), {DisplayName: uniqueName(list, name)})); };
+  const drop = name => { o.UserConfigs.ShapeKeys = o.UserConfigs.ShapeKeys.filter(c => c.ShapeKeyName !== name); };
+  const actions = names.length ? [button("Select all", () => names.forEach(add)), button("None", () => names.forEach(drop))] : [];
+  const kids = [];
+  if (!names.length) kids.push(el("p", {className: "empty", textContent: "No shape keys were found on the selected model(s)."}));
+  else kids.push(el("div", {className: "row wrap g8"}, ...names.map(name => chip(name, has(name), on => on ? add(name) : drop(name)))));
+  if (list.length) {
+    const rowFor = c => el("div", {className: "tr"},
+      withAttrs(text(c, "DisplayName", null, true), {"aria-label": c.ShapeKeyName + " name"}),
+      withAttrs(number(c, "Min"), {"aria-label": c.ShapeKeyName + " min"}),
+      withAttrs(number(c, "Max"), {"aria-label": c.ShapeKeyName + " max"}),
+      withAttrs(number(c, "Step"), {"aria-label": c.ShapeKeyName + " step"}),
+      withAttrs(number(c, "Value"), {"aria-label": c.ShapeKeyName + " starting value"}));
+    const first = list.slice(0, 6), rest = list.slice(6);
+    const tbl = el("div", {className: "tbl"},
+      el("div", {className: "tr th"}, ...["SLIDER NAME","MIN","MAX","STEP","STARTS AT"].map(t => el("span", {textContent: t}))),
+      ...first.map(rowFor));
+    if (rest.length) {
+      const id = "shapemore" + index;
+      const d = el("details", {open: !!panelState.get(id)}, el("summary", {textContent: "+ " + rest.length + " more"}), ...rest.map(rowFor));
+      d.ontoggle = () => panelState.set(id, d.open);
+      tbl.append(d);
+    }
+    kids.push(tbl);
+  }
+  return card("s3" + (index ? "-" + index : ""), 3, "Shape keys", "Tick the body shape sliders players should get.", actions, ...kids);
+}
+
+/* ---------- materials ---------- */
+function slotsOf(variant){
+  const info = meshInfo(variant && variant.Mesh);
+  const count = Math.max(info ? info.slots.length : 0, variant ? variant.Materials.length : 0);
+  return Array.from({length: count}, (_, i) => ({index: i,
+    name: info && info.slots[i] ? info.slots[i].name : "",
+    material: variant.Materials[i] || (info && info.slots[i] ? info.slots[i].material : "")}));
+}
+function control(list, type, slot, p){
+  const c = BLANK[type + "Controls"]();
+  const label = list.some(x => x.DisplayName === p.name) ? p.name + " (slot " + slot.index + ")" : p.name;
+  Object.assign(c, {DisplayName: uniqueName(list, label), Description: p.name + " on material " + slot.index,
+    MaterialIndex: slot.index, ParamName: p.name, Association: p.association, LayerIndex: p.layer});
+  if (p.value === null || p.value === undefined) return c;
+  c.Value = structuredCopy(p.value);
+  // widen the slider range so the material's current value fits inside it
+  if (type === "Scalar") { c.Min = Math.min(0, Math.floor(p.value)); c.Max = Math.max(1, Math.ceil(p.value)); }
+  else { c.Min = p.value.map(x => Math.min(0, Math.floor(x))); c.Max = p.value.map(x => Math.max(1, Math.ceil(x))); }
+  return c;
+}
+function materialsCard(o, index){
+  const slots = slotsOf(o.variants[0]);
+  const kids = [];
+  if (!slots.length) kids.push(el("p", {className: "empty", textContent: "Pick a scanned model in step 2 to list its materials."}));
+  slots.forEach(slot => {
+    const params = (SCAN.materials[slot.material] || []).filter(p => p.type !== "Texture");
+    const cols = ["Scalar", "Vector"].map(type => {
+      const group = type + "Controls";
+      const found = new Map();
+      params.filter(p => p.type === type).forEach(p => {
+        const key = [p.name, p.association, p.layer].join("|");
+        if (!found.has(key)) found.set(key, p);
+      });
+      const same = p => c => c.MaterialIndex === slot.index && c.ParamName === p.name &&
+        c.Association === p.association && c.LayerIndex === p.layer;
+      return el("div", {},
+        el("div", {className: "cap " + type.toLowerCase(), textContent: type === "Scalar" ? "NUMBERS (SCALAR)" : "COLOURS (VECTOR)"}),
+        hint(type === "Scalar" ? "Single numbers, such as roughness. Tick one to give players a slider."
+          : "Four numbers, usually a colour. Tick one to let players change it."),
+        found.size ? el("div", {style: "margin-top:8px"}, ...[...found.values()].map(p => tick(
+          p.name + (p.association === "Global" ? "" : " (" + p.association + " " + p.layer + ")"),
+          o.UserConfigs[group].some(same(p)),
+          on => {
+            if (!on) { o.UserConfigs[group] = o.UserConfigs[group].filter(c => !same(p)(c)); return; }
+            o.UserConfigs[group].push(control(o.UserConfigs[group], type, slot, p));
+          }))) : el("p", {className: "empty", style: "margin-top:8px", textContent: "None found."}));
+    });
+    const title = [el("span", {className: "badge slot", textContent: "SLOT " + slot.index}),
+      el("span", {textContent: slot.name || "Material " + slot.index}),
+      el("span", {className: "mono meta", textContent: slot.material.split(".").pop()})];
+    if (!slot.material) title.push(el("span", {className: "badge warnbadge", textContent: "NO MATERIAL"}));
+    kids.push(panel("slot" + index + ":" + slot.index, title, true,
+      slot.material ? null : el("p", {className: "warn", style: "margin:0", textContent: "No material assigned. Set one in Unreal, then press Refresh."}),
+      slot.material ? grid(2, ...cols) : null,
+      slot.material ? field("Load FModel JSON", fmodelButton(slot.material), "Optional: an FModel export of this material, to list parameters the scan could not read.") : null));
+  });
+  return card("s4" + (index ? "-" + index : ""), 4, "Materials", "Tick the settings players can change. Each one becomes a control in step 6.", [], ...kids);
+}
+
+/* ---------- player options ---------- */
+function slotSelect(o, c){
+  const slots = slotsOf(o.variants[0]);
+  const s = el("select", {}, ...slots.map(sl => el("option", {value: sl.index, textContent: "Slot " + sl.index +
+    (sl.name ? ", " + sl.name : "") + (sl.material ? " (" + sl.material.split(".").pop() + ")" : "")})));
+  if (!slots.some(sl => sl.index === c.MaterialIndex)) s.append(el("option", {value: c.MaterialIndex, textContent: "Slot " + c.MaterialIndex}));
+  s.value = c.MaterialIndex;
+  s.onchange = () => { c.MaterialIndex = +s.value; render(); };
+  return s;
+}
+const toHex = v => "#" + v.slice(0, 3).map(x => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, "0")).join("");
+function scrub(input, arr, n, min, max, after){
+  let start = null;
+  input.classList.add("scrub");
+  input.title = "Drag left or right to change (hold Shift for fine steps), or click to type";
+  input.addEventListener("input", after);
+  input.onpointerdown = e => {
+    if (e.button !== 0 || document.activeElement === input) return;  // already typing: leave the mouse alone
+    e.preventDefault();
+    start = {x: e.clientX, value: +arr[n] || 0, moved: false};
+    input.setPointerCapture(e.pointerId);
+  };
+  input.onpointermove = e => {
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    if (!start.moved && Math.abs(dx) < 3) return;
+    start.moved = true;
+    let value = start.value + dx * (e.shiftKey ? 0.001 : 0.005);
+    if (min[n] < max[n]) value = Math.min(max[n], Math.max(min[n], value));
+    arr[n] = Math.round(value * 1000) / 1000;
+    input.value = arr[n];
+    after(); refresh();
+  };
+  input.onpointerup = () => { if (start && !start.moved) { input.focus(); input.select(); } start = null; };
+  input.onpointercancel = () => { start = null; };
+  return input;
+}
+function colourValue(c){
+  const picker = el("input", {type: "color", value: toHex(c.Value), title: "Pick a colour", "aria-label": "Colour picker"});
+  const hex = el("input", {className: "mono", value: toHex(c.Value).toUpperCase()});
+  const sync = () => { picker.value = toHex(c.Value); hex.value = picker.value.toUpperCase(); };
+  const boxes = c.Value.map((_, n) => withAttrs(scrub(number(c.Value, n), c.Value, n, c.Min, c.Max, sync),
+    {"aria-label": ["Red", "Green", "Blue", "Opacity"][n] || "Value " + n}));
+  const setRgb = h => {
+    [1, 3, 5].forEach((at, n) => { c.Value[n] = Math.round(parseInt(h.slice(at, at + 2), 16) / 255 * 1000) / 1000; boxes[n].value = c.Value[n]; });
+    sync(); refresh();
+  };
+  picker.oninput = () => setRgb(picker.value);
+  hex.onchange = () => { if (/^#[0-9a-f]{6}$/i.test(hex.value.trim())) setRgb(hex.value.trim()); else hex.value = toHex(c.Value).toUpperCase(); };
+  return el("div", {className: "row wrapx", style: "gap:18px;align-items:flex-end"}, picker,
+    el("div", {style: "flex:0 0 130px"}, field("Colour code", hex, "Red, green and blue as a hex code. Opacity is not changed.")),
+    el("div", {style: "flex:1 1 340px"}, field("Red, green, blue, opacity", grid(4, ...boxes), "The starting colour. 1 equals 255. Drag a box left or right to change it, or click to type.")));
+}
+function defaultTexture(c){
+  const s = el("select", {}, ...c.Textures.map((t, n) => el("option", {value: n,
+    textContent: c.OptionNames[n] || t.split(".").pop() || "Texture " + (n + 1)})));
+  s.value = c.Value;
+  s.onchange = () => { c.Value = +s.value; refresh(); };
+  return s;
+}
+function controlEditor(o, group, c, i){
+  const list = o.UserConfigs[group];
+  const others = unique(list.filter(x => x !== c).map(x => x.DisplayName));
+  const kids = [];
+  kids.push(grp("WHAT PLAYERS SEE", grid(2,
+    field("Name in the menu", text(c, "DisplayName", null, true), "The name players see in the CNS menu."),
+    field("Short description", Object.assign(text(c, "Description"), {placeholder: "e.g. Changes the suit colour"}), "The tooltip players see when they hover over it."))));
+  if (group === "ShapeKeys")
+  {
+    const known = SCAN.meshes.some(m => m.morphs.includes(c.ShapeKeyName));
+    const name = known ? el("input", {value: c.ShapeKeyName, readOnly: true, className: "locked"}) : text(c, "ShapeKeyName", "dl-morph");
+    kids.push(grp("WHAT IT CHANGES", grid(2, field("Shape key name (ShapeKeyName)", name, known
+      ? "Locked: it must match the shape key on the model exactly, so it is read from the model."
+      : "Must match the shape key on the model exactly, including capitals.")),
+      known ? null : el("p", {className: "warn", textContent: "This name was not found on the scanned model(s), so it will not work in game unless the model has it. Check the spelling or press Refresh."})));
+  }
+  else {
+    const type = group.startsWith("Scalar") ? "Scalar" : group.startsWith("Vector") ? "Vector" : "Texture";
+    const found = paramsFor(o.variants[0], c.MaterialIndex).filter(p => p.type === type);
+    const useParam = s => {
+      Object.assign(c, {ParamName: s.name, Association: s.association, LayerIndex: s.layer});
+      if (type !== "Texture" && s.value !== null) c.Value = structuredCopy(s.value);
+    };
+    const bits = [field("Material slot (MaterialIndex)", slotSelect(o, c), "Which material slot on the mesh this changes. The first slot is 0.")];
+    if ("ParamName" in c) bits.push(field("Setting (ParamName)", combo(c, "ParamName", "Click to choose, or type the name",
+      () => unique(found.map(p => p.name)), name => { const s = found.find(p => p.name === name); if (s) useParam(s); },
+      "No parameters found for this material. Type the name, or drop the material's FModel .json below."),
+      "The parameter's name inside the material. Click the box to list this material's parameters, or type one. Must match exactly, including capitals."));
+    kids.push(grp("WHAT IT CHANGES", grid(2, ...bits),
+      "ParamName" in c ? el("div", {style: "margin-top:14px"}, field("Fill from the material",
+        picker(found, useParam), "Optional shortcut: pick a parameter and the setting, association and layer are filled in."),
+        (() => {
+          const slot = slotsOf(o.variants[0]).find(x => x.index === c.MaterialIndex);
+          return slot && slot.material ? el("div", {style: "margin-top:14px"}, field("Missing a parameter?", fmodelButton(slot.material),
+            "The editor does not always report every parameter, especially layered ones. Export the material from FModel as .json and drop it here to add them all.")) : null;
+        })()) : null));
+  }
+  const advanced = [];
+  if ("ParamName" in c) advanced.push(grid(2,
+    field("Association", select(c, "Association", ["Global","Layer","Blend"]), "Where the parameter lives: Global is the material itself, Layer or Blend is a material layer or layer blend."),
+    field("Layer index (LayerIndex)", number(c, "LayerIndex", true), "Which layer or blend it belongs to. Use -1 for Global.")));
+  advanced.push(field("Controlled by (ControlledBy)", select(c, "ControlledBy", ["", ...unique([...others, c.ControlledBy])]),
+    "Optional. Links this to another option in the same group: it follows that one and its own control is hidden in game." +
+    (group === "TextureOptions" ? " Both need the same number of textures." : "")));
+  if (group === "ShapeKeys" || group === "ScalarControls")
+    kids.push(grp("SLIDER RANGE", grid(4,
+      field("Lowest", number(c, "Min"), "The lowest value the slider can reach."),
+      field("Highest", number(c, "Max"), "The highest value the slider can reach."),
+      field("Step", number(c, "Step"), "How much the value changes with each notch of the slider."),
+      field("Starts at", number(c, "Value"), "Where the slider starts before the player moves it."))));
+  if (group === "MaterialToggles")
+    kids.push(grp("STARTING STATE", el("label", {className: "tick"}, check(c.Value, x => c.Value = x),
+      el("span", {textContent: "Visible until the player switches it off"}))));
+  if (group === "VectorControls") {
+    kids.push(grp("STARTING COLOUR", colourValue(c)));
+    kids.push(grp("WHICH SLIDERS PLAYERS GET", el("div", {className: "row wrap", style: "gap:8px 24px"},
+      ...c.Sliders.map((on, n) => el("label", {className: "tick"}, check(on, x => c.Sliders[n] = x), el("span", {textContent: ["Red", "Green", "Blue", "Opacity"][n]})))),
+      hint("Untick a slider to hide it from players.")));
+    advanced.push(field("Lowest (RGBA)", vector(c.Min), "The lowest value of each slider."),
+      field("Highest (RGBA)", vector(c.Max), "The highest value of each slider."),
+      field("Step (RGBA)", vector(c.Step), "How much each slider changes per notch."));
+  }
+  if (group === "TextureOptions") {
+    const rows = c.Textures.map((t, n) => el("div", {className: "row wrapx", style: "align-items:flex-start"},
+      el("div", {style: "flex:1 1 130px;min-width:0"}, withAttrs(text(c.OptionNames, n, null, true), {placeholder: "Texture description", "aria-label": "Texture " + (n + 1) + " description"})),
+      el("div", {style: "flex:2 1 190px;min-width:0"}, combo(c.Textures, n, "Choose a texture")),
+      el("div", {style: "flex:none"}, button("Remove", () => { c.Textures.splice(n, 1); c.OptionNames.splice(n, 1); c.Value = Math.min(c.Value, Math.max(0, c.Textures.length - 1)); }))));
+    kids.push(grp("TEXTURES", rows.length ? el("div", {className: "stack"}, ...rows) : el("p", {className: "empty", textContent: "No textures yet."}),
+      Object.assign(button("+ Add another texture", () => { c.Textures.push(""); c.OptionNames.push(""); }), {className: "addtex"}),
+      hint("Description is what players see for each texture. Click the texture box to pick one from the folder, or type a path.")));
+    kids.push(grp("TEXTURE SELECTED AT START", c.Textures.length
+      ? field("Default texture", defaultTexture(c), "The texture that is selected until the player picks another one.")
+      : hint("Add a texture first.")));
+  }
+  kids.push(adv("adv:" + group + ":" + i, "Advanced", group === "TextureOptions" ? "Controlled by" : "Association, layer, controlled by", ...advanced));
+  kids.push(el("div", {}, button("Remove this option", () => list.splice(i, 1))));
+  return el("div", {className: "optbody"}, ...kids);
+}
+function optionSummary(group, c){
+  if (group === "ShapeKeys" || group === "ScalarControls") return c.Min + " to " + c.Max + " · starts at " + c.Value;
+  if (group === "MaterialToggles") return "material " + c.MaterialIndex + " · starts " + (c.Value ? "on" : "off");
+  if (group === "VectorControls") return "material " + c.MaterialIndex + " · starts " + toHex(c.Value).toUpperCase();
+  const first = c.OptionNames[c.Value] || (c.Textures[c.Value] || "").split(".").pop() || "none";
+  return c.Textures.length + " texture" + (c.Textures.length === 1 ? "" : "s") + " · default " + first;
+}
+const openCtl = new WeakSet();
+function optionRow(o, group, c, i){
+  const K = KINDS[group], open = openCtl.has(c);
+  const head = el("button", {type: "button", className: "opthead"},
+    el("span", {className: "badge kind " + K.cls, textContent: K.badge}),
+    el("span", {className: "nm"}, c.DisplayName || "(unnamed)", el("small", {className: "kindnote", textContent: K.plain})),
+    group === "VectorControls" ? el("span", {className: "sw", style: "background:" + toHex(c.Value)}) : null,
+    el("span", {className: "sm", textContent: optionSummary(group, c)}),
+    el("span", {className: "sm", textContent: open ? "\u25BE" : "\u25B8", "aria-hidden": "true"}));
+  head.setAttribute("aria-expanded", String(open));
+  head.onclick = () => { open ? openCtl.delete(c) : openCtl.add(c); render(); };
+  return el("div", {className: "optwrap" + (open ? " open" : "")}, head, open ? controlEditor(o, group, c, i) : null);
+}
+function combo(obj, key, placeholder, source, onPick, emptyText){
+  source = source || (() => SCAN.textures);
+  const input = el("input", {value: obj[key] || "", placeholder, className: "mono", autocomplete: "off"});
+  const arrow = el("button", {type: "button", textContent: "\u25BE", tabIndex: -1, title: "Show the list"});
+  const list = el("div", {className: "combo-list"});
+  const box = el("div", {className: "combo"}, el("div", {className: "row", style: "gap:6px"}, input, arrow), list);
+  let items = [], active = -1, filter = "";
+  const isOpen = () => box.classList.contains("open");
+  const close = () => box.classList.remove("open");
+  const pick = path => { obj[key] = path; input.value = path; close(); input.blur(); if (onPick) onPick(path); refresh(); setTimeout(render); };
+  function fill(){
+    const q = filter.trim().toLowerCase();
+    items = source().filter(t => !q || t.toLowerCase().includes(q));
+    list.replaceChildren(...(items.length ? items.map((t, n) => el("div", {className: n === active ? "act" : "", onmousedown: e => { e.preventDefault(); pick(t); }},
+      t.includes("/") ? t.split(".").pop() : t, t.includes("/") ? el("small", {textContent: t.slice(0, t.lastIndexOf("/"))}) : null))
+      : [el("div", {className: "empty", textContent: source().length ? "Nothing matches. What you typed is used as it is." : (emptyText || "No textures found in this folder. Type a path instead.")})]));
+    const act = list.querySelector(".act");
+    if (act) act.scrollIntoView({block: "nearest"});
+  }
+  const open = f => { filter = f; active = -1; fill(); box.classList.add("open"); };
+  input.oninput = () => { obj[key] = input.value.trim() === "" ? "" : input.value; refresh(); open(input.value); };
+  input.onfocus = () => open("");
+  input.onclick = () => { if (!isOpen()) open(""); };
+  input.onblur = close;
+  input.onchange = () => { if (onPick) onPick(input.value); setTimeout(render); };
+  input.onkeydown = e => {
+    if (e.key === "Escape") close();
+    else if (e.key === "Enter" && isOpen() && active >= 0) { e.preventDefault(); pick(items[active]); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!isOpen()) open(filter);
+      active = Math.max(0, Math.min(items.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
+      fill();
+    }
+  };
+  arrow.onmousedown = e => { e.preventDefault(); if (isOpen()) close(); else { input.focus(); open(""); } };
+  return box;
+}
+
+const GROUP_INFO = {
+  ShapeKeys: ["Body sliders", "Players drag a slider to reshape the body."],
+  MaterialToggles: ["Show/hide switches", "Players turn a material on or off."],
+  ScalarControls: ["Number sliders", "Players adjust a number, such as roughness or glow."],
+  VectorControls: ["Colour pickers", "Players pick a colour for part of the outfit."]
+};
+let optFilter = "";
+function optionsCard(o, index){
+  const groups = Object.keys(GROUP_INFO);
+  const total = groups.reduce((n, g) => n + o.UserConfigs[g].length, 0);
+  const sections = groups.filter(g => o.UserConfigs[g].length).map(g => {
+    const K = KINDS[g];
+    const rows = o.UserConfigs[g].map((c, i) => {
+      const row = optionRow(o, g, c, i);
+      row.dataset.name = [c.DisplayName, c.ParamName, c.ShapeKeyName].join(" ").toLowerCase();
+      return row;
+    });
+    return panel("optgrp" + index + g, [el("span", {className: "badge kind " + K.cls, textContent: K.badge}),
+      el("span", {textContent: GROUP_INFO[g][0] + " (" + rows.length + ")"}), hint(GROUP_INFO[g][1])], rows.length <= 6,
+      el("div", {className: "stack"}, ...rows));
+  });
+  const applyFilter = () => {
+    const q = optFilter.trim().toLowerCase();
+    sections.forEach(sec => {
+      let any = false;
+      sec.querySelectorAll("[data-name]").forEach(r => { const show = !q || r.dataset.name.includes(q); r.style.display = show ? "" : "none"; any = any || show; });
+      sec.style.display = !q || any ? "" : "none";
+      if (q && any) sec.open = true;
+    });
+  };
+  const search = el("input", {type: "search", className: "search", placeholder: "Search options...", value: optFilter, "aria-label": "Search options"});
+  search.oninput = () => { optFilter = search.value; applyFilter(); };
+  applyFilter();
+  const setAll = open => groups.forEach(g => panelState.set("optgrp" + index + g, open));
+  const s = el("select", {"aria-label": "Add option"}, el("option", {value: "", textContent: "+ Add option..."}),
+    ...groups.map(g => el("option", {value: g, textContent: KINDS[g].noun})));
+  s.onchange = () => {
+    if (!s.value) return;
+    const c = BLANK[s.value]();
+    o.UserConfigs[s.value].push(c); openCtl.add(c); render();
+  };
+  return card("s6" + (index ? "-" + index : ""), 6, "Player options", "The controls players see in the CNS menu in game.",
+    total ? [button("Expand all", () => setAll(true)), button("Collapse all", () => setAll(false))] : [],
+    el("p", {className: "intro", textContent: "Everything here becomes a control in the CNS menu. Controls appear when you tick shape keys (step 3) or material settings (step 4). Open a row to rename it, change its description or set where it starts. Texture choices have their own step (step 5)."}),
+    total > 6 ? search : null,
+    total ? el("div", {}, ...sections) : el("p", {className: "empty", textContent: "No controls yet. Tick shape keys in step 3 or material settings in step 4 and they will show up here, or add one yourself below."}),
+    el("div", {className: "addrow"}, s));
+}
+function texturesCard(o, index){
+  const list = o.UserConfigs.TextureOptions;
+  return card("s5" + (index ? "-" + index : ""), 5, "Textures", "Let players switch between textures, such as different body colours. Each texture choice becomes a selector in the CNS menu.", [],
+    list.length ? el("div", {className: "stack"}, ...list.map((c, i) => optionRow(o, "TextureOptions", c, i))) : el("p", {className: "empty", textContent: "No texture choices yet."}),
+    el("div", {className: "addrow"}, button("+ Add texture choice", () => { const c = BLANK.TextureOptions(); list.push(c); openCtl.add(c); })));
+}
+
+/* ---------- outfit details and models ---------- */
+function detailsCard(o, index){
+  const suffix = index ? "-" + index : "";
+  const parts = ["Body","Face","Hair","Ears","Eyes","Weapon"];
+  const typesNow = o.OutfitTypes;
+  const requirement = text(o, "Requirement", "dl-req");
+  return card("s1" + suffix, 1, "Outfit details", "How the outfit appears in the CNS menu.", [],
+    grid(2,
+      field("Outfit ID", text(o, "UniqueFitID"), "Must be unique across all mods (UniqueFitID)."),
+      field("Display name", text(o, "DisplayName"), "The name players see in the outfit list."),
+      el("div", {className: "span2"}, field("Description", Object.assign(text(o, "Description"), {placeholder: "One line players see under the name"}))),
+      field("Character", select(o, "CharacterID", unique(["EVE","LILY","ADAM","DRONE", o.CharacterID]))),
+      field("Requirement", requirement, "None, TachyonDLC, DeluxeDLC, NikkeDLC, NierDLC or CheckSaveData-OutfitID."),
+      field("Outfit part", el("div", {className: "row wrap g8"}, ...parts.map(t => chip(t, o.FitMeshType === t, () => { o.FitMeshType = t; }))), "Which part of the character this mod replaces (FitMeshType)."),
+      o.FitMeshType === "Body" ? field("Categories", el("div", {className: "row wrap g8"}, ...["Swimsuit","Dress","NSFW"].map(t => chip(t, typesNow.includes(t),
+        on => { o.OutfitTypes = o.OutfitTypes.filter(x => x !== t); if (on) o.OutfitTypes.push(t); }))), "Optional tags used to filter the outfit list.")
+        : o.FitMeshType === "Hair" ? field("Hair type", select(o, "MeshSubType", ["","PonyTail"])) : el("div"),
+      el("div", {className: "span2"}, field("Menu icon", textureSelect(o, "OutfitImage"), "The image players see in the outfit list. Pick one of the textures in the folder."))),
+    el("div", {style: "margin-top:16px"}, adv("outfitadv" + index, "Optional: animation blueprint, ponytail physics", "",
+      grid(2, field("Animation blueprint", text(o, "AnimationBP", "dl-abp"), "AnimationBP: leave empty unless the outfit needs its own."),
+        field("Ponytail physics", text(o, "PonyPhysics", "dl-phys"), "PonyPhysics asset for the whole outfit.")))));
+}
+function modelsCard(o, index){
+  return card("s2" + (index ? "-" + index : ""), 2, "Models", "The meshes players can switch between. The first one is the default.", [],
+    el("div", {className: "stack"}, ...o.variants.map((v, n) => modelItem(o, v, n))),
+    el("div", {className: "addrow"}, variantAdder(o),
+      el("label", {className: "advline"}, check(o.advanced, on => o.advanced = on, true),
+        el("span", {textContent: "Advanced: override materials per model"}), helpIcon("Writes OutfitDatas instead of OutfitPaths."))));
+}
+function outfitBox(o, index){
+  const kids = [];
+  if (state.outfits.length > 1) kids.push(el("div", {className: "outfithead"}, el("h2", {textContent: "Outfit " + (index + 1)}), el("span", {className: "grow"}),
+    button("Remove outfit", () => state.outfits.splice(index, 1))));
+  kids.push(detailsCard(o, index), modelsCard(o, index), shapeKeysCard(o, index), materialsCard(o, index), texturesCard(o, index), optionsCard(o, index));
+  return el("div", {className: "stack", style: "gap:20px"}, ...kids);
+}
+
+function render(){
+  hideTip();
+  const y = scrollY;
+  const controls = () => [...$("form").querySelectorAll("input,select,button")];
+  const focused = controls().indexOf(document.activeElement);
+  $("form").replaceChildren(...state.outfits.map(outfitBox),
+    button("+ Another outfit", () => state.outfits.push(newOutfit())));
+  $("folders").textContent = SCAN.folders.join(", ") || SCAN.modName;
+  const fill = (id, values) => $(id).replaceChildren(...unique(values).map(v => el("option", {value: v})));
+  fill("dl-mesh", SCAN.meshes.map(m => m.path));
+  fill("dl-mat", Object.keys(SCAN.materials));
+  fill("dl-tex", SCAN.textures);
+  fill("dl-phys", SCAN.physics);
+  fill("dl-abp", SCAN.animBPs);
+  fill("dl-morph", SCAN.meshes.flatMap(m => m.morphs));
+  fill("dl-param", Object.values(SCAN.materials).flat().map(p => p.name));
+  refresh();
+  if (focused >= 0 && controls()[focused]) controls()[focused].focus({preventScroll: true});
+  scrollTo(0, y);
+}
+
+/* ---------- undo / redo and the list of changes ---------- */
+const history = [];
+let hpos = 0;
+function diff(a, b, name, key){
+  if (a === b) return null;
+  const obj = v => v && typeof v === "object";
+  if (!obj(a) || !obj(b) || Array.isArray(a) !== Array.isArray(b)) return {key, name, from: a, to: b};
+  if (Array.isArray(a) && a.length !== b.length) {
+    const more = b.length > a.length;
+    const at = more ? a.length : Math.max(0, a.findIndex((x, i) => JSON.stringify(x) !== JSON.stringify(b[i])));
+    const item = (more ? b : a)[at < 0 ? 0 : (more ? b.length - 1 : at)];
+    const label = item && typeof item === "object" ? (item.DisplayName || item.Name || "") : "";
+    if (key === "Textures" || key === "OptionNames") return {key, name, note: (name ? name + ": " : "") + "texture " + (more ? "added" : "removed")};
+    return {key, name, note: (more ? "Added " : "Removed ") + (label ? "'" + label + "' " : "an entry ") + (more ? "to " : "from ") + key};
+  }
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (!(k in a) || !(k in b)) return {key: k, name, from: a[k], to: b[k]};
+    const here = typeof a.DisplayName === "string" && a.DisplayName ? a.DisplayName : typeof a.Name === "string" && a.Name ? a.Name : name;
+    const found = diff(a[k], b[k], here, Array.isArray(a) ? key : k);
+    if (found) return found;
+  }
+  return null;
+}
+const shorten = v => {
+  const t = v === undefined ? "(none)" : typeof v === "object" ? "list" : JSON.stringify(v);
+  return t.length > 28 ? t.slice(0, 27) + "..." : t;
+};
+const changeText = e => e.note || (e.name ? e.name + ": " : "") + e.key + " " + shorten(e.from) + " \u2192 " + shorten(e.to);
+function record(){
+  const snap = JSON.stringify(state), now = Date.now();
+  if (!history.length) { history.push({snap, note: "Starting point", t: now}); return renderHistory(); }
+  const last = history[hpos];
+  if (snap === last.snap) return;
+  const d = diff(JSON.parse(last.snap), state, "", "") || {note: "Changed the form"};
+  d.id = d.note ? "" : d.key + "|" + (d.key === "DisplayName" ? "" : d.name);
+  d.snap = snap; d.t = now;
+  if (d.id && hpos === history.length - 1 && last.id === d.id && now - last.t < 1500) {
+    Object.assign(last, {snap, t: now, to: d.to});  // the same field edited again: one entry
+  } else {
+    history.length = hpos + 1;
+    history.push(d);
+    if (history.length > 200) history.shift();
+    hpos = history.length - 1;
+  }
+  renderHistory();
+}
+function renderHistory(){
+  $("undo").disabled = hpos === 0;
+  $("redo").disabled = hpos === history.length - 1;
+  $("changes").replaceChildren(...history.map((e, i) => el("li", {}, el("button", {type: "button",
+    className: i === hpos ? "cur" : "", textContent: changeText(e), title: "Go to this point", onclick: () => goTo(i)}))).reverse());
+}
+function goTo(i){
+  if (i < 0 || i >= history.length || i === hpos) return;
+  const open = [];  // options that are open stay open
+  state.outfits.forEach((o, n) => Object.keys(KINDS).forEach(g => o.UserConfigs[g].forEach((c, k) => { if (openCtl.has(c)) open.push([n, g, k]); })));
+  hpos = i;
+  state = JSON.parse(history[i].snap);
+  open.forEach(([n, g, k]) => { const c = state.outfits[n] && state.outfits[n].UserConfigs[g][k]; if (c) openCtl.add(c); });
+  $("fname").value = state.fileName || "";
+  render();
+  renderHistory();
+}
+$("undo").onclick = () => goTo(hpos - 1);
+$("redo").onclick = () => goTo(hpos + 1);
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.target.matches("input:not([type=checkbox]):not([type=color]),textarea")) return;
+  const k = e.key.toLowerCase();
+  if (k === "z") { e.preventDefault(); goTo(hpos + (e.shiftKey ? 1 : -1)); }
+  else if (k === "y") { e.preventDefault(); goTo(hpos + 1); }
+});
+
+/* ---------- resizable Live JSON panel ---------- */
+const side = $("side"), grip = $("grip");
+try { const w = +localStorage.getItem("cns-builder-sidew"); if (w) side.style.setProperty("--sidew", w + "px"); } catch (e) {}
+grip.onpointerdown = e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); };
+grip.onpointermove = e => {
+  if (!grip.hasPointerCapture(e.pointerId)) return;
+  side.style.setProperty("--sidew", Math.round(Math.min(720, Math.max(220, e.clientX - side.getBoundingClientRect().left))) + "px");
+};
+grip.onpointerup = () => {
+  grip.classList.remove("drag");
+  try { localStorage.setItem("cns-builder-sidew", side.getBoundingClientRect().width); } catch (e) {}
+};
+$("jsontoggle").onclick = () => { $("jsontoggle").textContent = document.querySelector(".jsoncard").classList.toggle("closed") ? "Show" : "Hide"; };
+
+/* ---------- drag and drop a .json ---------- */
+const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+let dragDepth = 0;
+document.addEventListener("dragenter", e => { if (hasFiles(e)) { dragDepth++; document.body.classList.add("dropping"); } });
+document.addEventListener("dragleave", e => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dropping"); } });
+document.addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+document.addEventListener("drop", async e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove("dropping");
+  const zone = e.target.closest && e.target.closest("[data-material]");
+  const cns = [], names = [];
+  for (const file of e.dataTransfer.files) {
+    let json;
+    try { json = parseLoose(await file.text()); } catch (error) { alert(file.name + " could not be read as .json: " + error.message); continue; }
+    const items = [].concat(json).filter(Boolean);
+    if (items.some(i => i.UniqueFitID)) {
+      cns.push(...items); names.push(file.name);
+    } else if (items.some(i => i.Properties)) {
+      const wanted = String(items[0].Name || "");
+      const path = (zone && zone.dataset.material) || Object.keys(SCAN.materials).find(m => wanted && m.split(".").pop() === wanted) ||
+        (() => { const own = unique(slotsOf(state.outfits[0].variants[0]).map(x => x.material)); return own.length === 1 ? own[0] : ""; })();
+      if (path) await loadFModelFile(file, path);
+      else alert("Could not tell which material " + file.name + " belongs to. Drop it onto that material's box in step 4 or in the texture settings.");
+    } else alert(file.name + " is not a CNS .json or an FModel material export.");
+  }
+  if (cns.length && confirm("Open " + names.join(", ") + " (" + cns.length + " outfit" + (cns.length === 1 ? "" : "s") + ") as the form? The current form will be replaced (you can undo this).")) openJson(cns);
+});
+
+/* ---------- tooltips for the ? icons ---------- */
+const tip = el("div", {className: "tip-pop"});
+document.body.append(tip);
+function hideTip(){ tip.style.display = "none"; }
+function showTip(e){
+  const icon = e.target.closest && e.target.closest(".help[data-tip]");
+  if (!icon) return;
+  tip.textContent = icon.dataset.tip;
+  tip.style.display = "block";
+  const r = icon.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2)) + "px";
+  tip.style.top = (r.bottom + 8 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px";
+}
+document.addEventListener("mouseover", showTip);
+document.addEventListener("mouseout", hideTip);
+document.addEventListener("focusin", showTip);
+document.addEventListener("focusout", hideTip);
+
+/* ---------- open / save ---------- */
+function fromJson(o){
+  const base = newOutfit();
+  for (const k of Object.keys(base)) if (!["advanced","variants","UserConfigs"].includes(k)) base[k] = o[k] !== undefined ? o[k] : (k === "OutfitTypes" ? [] : "");
+  base.CharacterID = o.CharacterID || "EVE";
+  base.FitMeshType = o.FitMeshType || "Body";
+  base.Requirement = o.Requirement || "None";
+  base.advanced = !!(o.OutfitDatas && o.OutfitDatas.length);
+  const source = base.advanced ? o.OutfitDatas : (o.OutfitPaths || []).map(p => ({Mesh: p}));
+  base.variants = source.map((d, n) => ({Mesh: d.Mesh || "", Name: (o.OutfitNames || [])[n] || "", PonyPhysics: d.PonyPhysics || "",
+    HiddenMats: d.HiddenMats || [], Materials: d.Materials || [], Parameters: d.Parameters || []}));
+  const configs = o.UserConfigs || {};
+  base.UserConfigs = emptyConfigs();
+  for (const group of Object.keys(BLANK))
+    base.UserConfigs[group] = (configs[group] || []).map(c => Object.assign(BLANK[group](), c));
+  return base;
+}
+// CNS files in the wild often have trailing commas or comments; accept them.
+function parseLoose(text){
+  try { return JSON.parse(text); } catch (first) {
+    let out = "", inString = false;
+    const src = text.replace(/^\uFEFF/, "");
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (inString) { out += ch; if (ch === "\\") out += src[++i] || ""; else if (ch === '"') inString = false; }
+      else if (ch === '"') { inString = true; out += ch; }
+      else if (ch === "/" && src[i + 1] === "/") { while (i < src.length && src[i] !== "\n") i++; out += "\n"; }
+      else if (ch === "/" && src[i + 1] === "*") { const end = src.indexOf("*/", i + 2); i = end < 0 ? src.length : end + 1; }
+      else if (ch === ",") { let j = i + 1; while (j < src.length && /\s/.test(src[j])) j++; if (src[j] !== "]" && src[j] !== "}") out += ch; }
+      else out += ch;
+    }
+    try { return JSON.parse(out); } catch (second) { throw first; }
+  }
+}
+function openJson(json){
+  state = {outfits: [].concat(json).map(fromJson), imported: true, launch: SESSION};
+  render();
+}
+$("open").onchange = async e => {
+  try { openJson(parseLoose(await e.target.files[0].text())); }
+  catch (error) { alert("Could not open that file: " + error.message); }
+  e.target.value = "";
+};
+$("refresh").onclick = async () => {
+  const status = text => { $("status").textContent = text; };
+  if (!SCAN.refresh) return alert("Refresh is not available for this page. Right-click the folder in Unreal again.");
+  status("Scanning...");
+  try {
+    const reply = await fetch("http://127.0.0.1:" + SCAN.refresh.port + "/scan?token=" + SCAN.refresh.token);
+    const fresh = await reply.json();
+    if (!reply.ok || fresh.error) throw new Error(fresh.error || reply.status);
+    // variants that still hold the old, untouched material list follow the new scan
+    for (const outfit of state.outfits) for (const v of outfit.variants) {
+      const before = meshInfo(v.Mesh), after = fresh.meshes.find(m => m.path === v.Mesh);
+      if (before && after && JSON.stringify(v.Materials) === JSON.stringify(before.slots.map(s => s.material)))
+        v.Materials = after.slots.map(s => s.material);
+    }
+    for (const k of ["meshes","materials","textures","physics","animBPs"]) SCAN[k] = fresh[k];
+    applyFModel();
+    render();
+    status("Updated " + new Date().toLocaleTimeString() + ": " + fresh.meshes.length + " mesh(es), " + fresh.textures.length + " texture(s)");
+  } catch (error) {
+    status("");
+    alert("Could not reach Unreal (" + error.message + "). Check that the editor is still open and the project is the one you right-clicked in. If it was restarted, right-click the folder again.");
+  }
+};
+$("reset").onclick = () => { if (confirm("Discard this form and start from the folder scan?")) { state = {outfits: [newOutfit()]}; render(); } };
+$("save").onclick = async () => {
+  const issues = problems();
+  if (issues.length && !confirm(issues.length + " warning(s):\n\n" + issues.slice(0, 8).join("\n") + "\n\nSave anyway?")) return;
+  const typed = $("fname").value.trim().replace(/\.dekcns\.json$/i, "").replace(/\.json$/i, "");
+  const name = (typed || SCAN.modName).replace(/[^\w\- ]/g, "_") + ".dekcns.json";
+  const folder = $("sdir").value.trim();
+  const status = text => { $("saved").textContent = text; };
+  const download = () => {
+    const link = el("a", {href: URL.createObjectURL(new Blob([output()], {type: "application/json"})), download: name});
+    document.body.append(link); link.click(); link.remove();
+  };
+  if (!folder) return download();
+  if (!SCAN.refresh) { download(); return status("Could not save to the folder (page not linked to Unreal), used the browser download instead."); }
+  try {
+    const reply = await fetch("http://127.0.0.1:" + SCAN.refresh.port + "/save?token=" + SCAN.refresh.token,
+      {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({dir: folder, name, content: output()})});
+    const result = await reply.json();
+    if (!reply.ok) return alert("Could not save: " + result.error);
+    status("Saved " + new Date().toLocaleTimeString() + " to " + result.path);
+  } catch (error) {
+    download();
+    status("Could not reach Unreal, so the file went to the browser's download folder instead.");
+  }
+};
+if (pruned) $("status").textContent = "Removed " + pruned + " model(s) whose mesh no longer exists in the folder.";
+$("fname").value = state.fileName || "";
+$("sdir").value = SCAN.saveDir || "";
+$("browse").onclick = async () => {
+  if (!SCAN.refresh) return alert("Browse needs the link to Unreal. Right-click the folder in Unreal again, or type the path.");
+  try {
+    const reply = await fetch("http://127.0.0.1:" + SCAN.refresh.port + "/browse?token=" + SCAN.refresh.token +
+      "&start=" + encodeURIComponent($("sdir").value.trim().replace(/^"|"$/g, "")));
+    const result = await reply.json();
+    if (!reply.ok) throw new Error(result.error);
+    if (result.path) { $("sdir").value = result.path; $("saved").textContent = "Save folder set. Press Save to write the file there."; }
+  } catch (error) {
+    alert("Could not open the folder dialog (" + error.message + "). Type the full path instead.");
+  }
+};
+$("fname").oninput = () => { state.fileName = $("fname").value; refresh(); };
+render();
+if (startedFresh) $("status").textContent = "Started from the folder scan. The file you had open last time was not restored: drop it again to keep editing it.";
+else if (!pruned) $("status").textContent = "Scanned: " + SCAN.meshes.length + " model(s), " + SCAN.textures.length + " texture(s)";
+</script></body></html>
