@@ -59,7 +59,7 @@ common mistakes before you save.
 ## Install from a release (no compiling)
 
 1. Close Unreal.
-2. Download the zip from this repository's **Releases** page and extract it.
+2. Download the zip from this repository's **[Releases](https://github.com/Acutecorn/CNS-Json-Builder/releases)** page and extract it.
 3. Copy both `CNSJsonBuilder` and `CNSFolderMenu` into `<YourProject>/Plugins/` (create `Plugins` if needed).
 4. Open the project, right-click your mod folder and choose **Build CNS JSON**.
 
@@ -189,5 +189,4 @@ BuildFolderMenu.bat             compiles CNSFolderMenu for your engine
 - The approach of running Python tools from Unreal's right-click menu was guided by
   [Json2DA](https://github.com/peek6/Json2DA) by peek6, based on [Tangerie's Json2DA](https://github.com/Tangerie/Json2DA).
   No code from Json2DA is included here.
-- [FModel](https://fmodel.app/) is the tool whose material `.json` exports the form can read. It is not included.
 
