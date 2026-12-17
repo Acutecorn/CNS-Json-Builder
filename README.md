@@ -10,6 +10,22 @@ common mistakes before you save.
 ![CNS JSON Builder preview](Previews/2.png)
 ![CNS JSON Builder preview](Previews/3.png)
 
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Install from a release (no compiling)](#install-from-a-release-no-compiling)
+- [Build it yourself](#build-it-yourself)
+- [How to use it](#how-to-use-it)
+  - [If the editor does not list every material parameter](#if-the-editor-does-not-list-every-material-parameter)
+  - [Opening an existing file](#opening-an-existing-file)
+  - [What is remembered](#what-is-remembered)
+- [The Refresh button, the Save folder and your privacy](#the-refresh-button-the-save-folder-and-your-privacy)
+- [Optional: app-style window](#optional-app-style-window)
+- [If something does not work](#if-something-does-not-work)
+- [Project layout](#project-layout)
+- [Credits](#credits)
+
 ## Features
 
 - **Right-click the mod folder** in the Content Browser and choose **Build CNS JSON** (needs the small `CNSFolderMenu`
