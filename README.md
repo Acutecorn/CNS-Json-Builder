@@ -6,6 +6,10 @@ save the `.dekcns.json` file for the [Custom Nanosuit System](https://www.nexusm
 The tool reads your mod folder (models, materials, textures, shape keys), fills in what it can, and warns you about
 common mistakes before you save.
 
+![CNS JSON Builder preview](Previews/1.png)
+![CNS JSON Builder preview](Previews/2.png)
+![CNS JSON Builder preview](Previews/3.png)
+
 ## Features
 
 - **Right-click the mod folder** in the Content Browser and choose **Build CNS JSON** (needs the small `CNSFolderMenu`
@@ -16,8 +20,6 @@ common mistakes before you save.
   `?` help icon, and the CNS JSON key it writes is shown in brackets, e.g. *Setting (ParamName)*.
 - **Tick lists instead of typing:** tick the shape keys and material settings players should get and the matching
   controls are created, filled with the material's current values.
-- **Locked shape key names:** a shape key name must match the model exactly, so it is read from the model and cannot
-  be mistyped.
 - **Colour pickers and drag-to-change numbers** for vector controls (RGBA).
 - **Textures section:** texture choices with a click-to-open list of the textures in your folder, and you can still
   type any path.
@@ -26,10 +28,8 @@ common mistakes before you save.
 - **Warnings before you save:** meshes with no material assigned, empty fields, broken *ControlledBy* links,
   models that are not in the scanned folder, and more.
 - **Live JSON preview** (resizable, can be hidden) so you can see exactly what will be written.
-- **Undo and redo** (buttons or Ctrl+Z / Ctrl+Y) with a clickable list of every change.
 - **Refresh from Unreal** after you add or change assets, without losing what you typed.
-- **Drag and drop a `.json`:** an FModel material export adds all of that material's parameters; a `.dekcns.json`
-  opens as the form (files with trailing commas or comments are accepted).
+- **Drag and drop a `.dekcns.json` opens as the form (files with trailing commas or comments are accepted).
 - **Save to a folder you choose** (with a Windows folder dialog), under any file name.
 - Opens in your **default browser**. It never installs, picks or forces a browser.
 
@@ -56,11 +56,32 @@ Needed for custom or source-built engines, or if you prefer not to run a downloa
 
 1. Install Visual Studio 2019 with **Game development with C++**.
 2. Download this repository (**Code > Download ZIP**) and extract it.
-3. Run `BuildFolderMenu.bat`. It looks for UE 4.26 in the registry and asks if it cannot find it. You can also pass the
-   path: `BuildFolderMenu.bat "D:\UE_4.26"`. The log is saved to `build_log.txt`.
+3. Run `BuildFolderMenu.bat`. It looks for UE 4.26 in the registry and asks if it cannot find it. 
 4. Copy `CNSJsonBuilder` and `Built/CNSFolderMenu` into `<YourProject>/Plugins/`.
    Do **not** copy the uncompiled `CNSFolderMenu` folder: Unreal would report missing modules.
 
+   If you prefer not to run the batch file, run the equivalent command in PowerShell:
+
+```powershell
+& "YOUR-UE-PATH\UE_4.26\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
+  -Plugin="YOUR-EXTRACTION-PATH\CNS-JSON-Builder\CNSFolderMenu\CNSFolderMenu.uplugin" `
+  -Package="YOUR-EXTRACTION-PATH\CNS-JSON-Builder\Built\CNSFolderMenu" `
+  -TargetPlatforms=Win64 `
+  -Rocket
+```
+
+  Replace `YOUR-UE-PATH` with where Unreal is installed (for example `C:\Program Files\Epic Games`) and `YOUR-EXTRACTION-PATH` with the folder you extracted this repository to (for example `C:\Mods`).
+
+   `-Rocket` is for an Epic Launcher or installed engine. For a regular source-built engine, remove `-Rocket`; the
+   batch file includes this flag, so edit it out there if you use the batch file with a source build.
+   
+   When it finishes, close Unreal if it is open, then copy these two folders into `<YourProject>/Plugins/`:
+
+- `CNSJsonBuilder`, from the repository folder you extracted
+- `CNSFolderMenu`, from inside `Built`
+
+Do not copy the `CNSFolderMenu` folder that sits next to `CNSJsonBuilder` in the repository: that one is uncompiled source, and Unreal will report missing modules.
+   
 `CNSJsonBuilder` works on its own, without the DLL: right-click any asset inside your mod folder and choose
 **Build CNS JSON for this folder**.
 
@@ -154,9 +175,3 @@ BuildFolderMenu.bat             compiles CNSFolderMenu for your engine
   No code from Json2DA is included here.
 - [FModel](https://fmodel.app/) is the tool whose material `.json` exports the form can read. It is not included.
 
-This project is not affiliated with or endorsed by Dekita, the authors above, or the makers of Stellar Blade.
-Stellar Blade is a trademark of its owner. Do not commit game files or exports to this repository.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
