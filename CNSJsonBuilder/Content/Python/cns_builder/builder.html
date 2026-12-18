@@ -18,6 +18,9 @@ input[type=file]{display:none}
 .filebtn{background:#262b35;border:1px solid #3a4150;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer}
 .filebtn:hover{border-color:#5eead4}
 header.top{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid #2b303b;background:#1b1e25}
+header.top .brand{display:flex;align-items:center;gap:10px}
+.kofi{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #72a4f280;border-radius:999px;background:#72a4f214;color:#b8d5ff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.kofi:hover,.kofi:focus-visible{background:#72a4f2;border-color:#72a4f2;color:#12141a}
 header.top .grow{flex:1}
 .chip{border:1px solid #3a4150;border-radius:999px;padding:5px 12px;font-size:13px;background:#20242c;color:#eceff4}
 button.chip:hover{border-color:#5eead4}
@@ -197,7 +200,12 @@ footer.save.compact button.primary{flex:none;white-space:nowrap}
 button.goto{flex:none;min-width:70px;padding:3px 10px;font-size:12px;color:#5eead4;border-color:#2c6b60}
 button.goto:hover{background:#1d3a35}
 </style></head><body>
-<header class="top"><h1>CNS JSON Builder</h1>
+<header class="top"><div class="brand"><h1>CNS JSON Builder</h1>
+<a class="kofi" href="https://ko-fi.com/U6U7GF2H1" target="_blank" rel="noopener noreferrer" title="Support me on Ko-fi" aria-label="Support me on Ko-fi (opens in a new tab)">
+<svg width="20" height="16" viewBox="0 0 24 18" aria-hidden="true">
+<path fill="#fff" fill-rule="evenodd" d="M2 1h16a6 6 0 0 1 0 12h-1q-1 4-5 4H6q-5 0-5-5L.5 3Q.5 1 2 1M18 4v6a3 3 0 0 0 0-6"/>
+<path fill="#ff5264" d="M9 13 4.7 8.6C2 5.5 6.3 2.3 9 5.3c2.7-3 7 .2 4.3 3.3Z"/>
+</svg>Ko-fi</a></div>
 <span class="chip mono pathchip" id="folders"></span>
 <span class="grow"></span>
 <span id="status" role="status"></span>
