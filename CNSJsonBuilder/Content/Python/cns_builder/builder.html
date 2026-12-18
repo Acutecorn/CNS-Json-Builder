@@ -74,7 +74,7 @@ aside{overflow:auto;flex:1 1 300px;max-width:400px;min-width:0;display:flex;flex
 .stack{display:flex;flex-direction:column;gap:10px}
 .warn{color:#ffcf7d;background:#2c2515;border-radius:8px;padding:8px 10px;margin:10px 0 0;font-size:13px}
 .badge{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:6px;white-space:nowrap;display:inline-block}
-.badge.kind{width:88px;text-align:center}
+.badge.kind{width:190px;text-align:center}
 .k-shape{background:#1d3a52;color:#8fd0ff}.k-switch{background:#4a3a17;color:#ffcf7d}.k-slider{background:#382b57;color:#cdb6ff}
 .k-colour{background:#54263a;color:#ffaac6}.k-texture{background:#1d4a36;color:#8fe7b6}
 .badge.slot{background:#2b303b;color:#eceff4}
@@ -155,6 +155,47 @@ input.search{max-width:280px;margin-bottom:12px}
 #dropmsg div{border:2px dashed #5eead4;border-radius:16px;padding:32px 44px;font-size:16px;text-align:center;background:#1b1e25;max-width:520px}
 body.dropping #dropmsg{display:flex}
 .advline{display:flex;align-items:center;gap:10px;color:#c9cfda}
+/* --- clickable problems --- */
+#problems li.fix{display:block}
+#problems li.fix::before{display:none}
+.clickhint{margin:8px 0 0;color:#ffcf7d;font-size:12.5px}
+button.prob{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:9px 10px;border:1px solid #5b4a1f;border-radius:8px;background:#2c2515;color:#ffe2a8;font-size:13px;cursor:pointer;line-height:1.4}
+button.prob:hover,button.prob:focus-visible{background:#3d3219;border-color:#ffcf7d}
+button.prob .ic{flex:none}
+button.prob .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+button.prob .go{flex:none;font-weight:700;color:#ffcf7d;white-space:nowrap;text-decoration:underline}
+@keyframes flashfix{0%,65%{box-shadow:0 0 0 3px #ffcf7d,0 0 22px 6px rgba(255,207,125,.55)}100%{box-shadow:0 0 0 3px rgba(255,207,125,0),0 0 22px 6px rgba(255,207,125,0)}}
+.flashfix{animation:flashfix 2.6s ease-out;border-radius:10px}
+/* --- live JSON change highlight --- */
+pre#preview{position:relative}
+mark.chg{color:inherit;background:transparent;animation:chgfade 2.6s ease-out}
+@keyframes chgfade{0%,65%{background:rgba(94,234,212,.38)}100%{background:rgba(94,234,212,0)}}
+/* --- default visibility --- */
+.visrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:10px 12px;margin:0 0 12px;border:1px dashed #4a3a17;border-radius:8px;background:#221d10}
+.visrow .vt{font-weight:700;color:#ffcf7d}
+.optwrap{position:relative}
+.optwrap.hasquick button.opthead{padding-right:200px}
+.quick{position:absolute;top:12px;right:14px;display:flex;align-items:center;gap:8px;font-size:13px;color:#ffcf7d;cursor:pointer;margin:0}
+/* --- group header lines up with its rows --- */
+details.panel.optgrp>summary{position:relative;padding-left:15px;gap:12px}
+details.panel.optgrp>summary::before{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+/* --- resizable save bar --- */
+.footgrip{position:absolute;left:0;right:0;top:-7px;height:14px;cursor:row-resize;touch-action:none}
+.footgrip::after{content:"";position:absolute;left:50%;top:4px;width:56px;height:5px;margin-left:-28px;border-radius:3px;background:#4a5163}
+.footgrip:hover::after,.footgrip.drag::after,.footgrip:focus-visible::after{background:#5eead4}
+footer.save.compact{padding:7px 24px;gap:12px;align-items:center;flex-wrap:nowrap}
+footer.save.compact .lbl{flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+footer.save.compact .lbl>.row{flex:1;min-width:0}
+footer.save.compact .lbl.f1{flex:0 1 330px}
+footer.save.compact .lbl.f2{flex:1 1 300px}
+footer.save.compact input,footer.save.compact #browse{padding:5px 9px}
+footer.save.compact button.primary{padding:7px 18px}
+footer.save.compact #saved{flex:0 1 auto;max-width:280px;margin:0;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer.save.compact button.primary{flex:none;white-space:nowrap}
+.tickrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.tickrow .tick{flex:1;min-width:0}
+button.goto{flex:none;min-width:70px;padding:3px 10px;font-size:12px;color:#5eead4;border-color:#2c6b60}
+button.goto:hover{background:#1d3a35}
 </style></head><body>
 <header class="top"><h1>CNS JSON Builder</h1>
 <span class="chip mono pathchip" id="folders"></span>
@@ -179,11 +220,12 @@ body.dropping #dropmsg{display:flex}
 </div>
 <div id="form"></div>
 <aside aria-label="Checks and preview">
-<div class="card slim"><h2>Check before saving</h2><ul id="problems"></ul></div>
+<div class="card slim"><h2>Check before saving</h2><p class="clickhint" id="probhint" hidden>Tip: click a message to jump to the place where you can fix it.</p><ul id="problems"></ul></div>
 <div class="card slim"><h2>Changes</h2><ul id="changes"></ul></div>
 </aside>
 </div>
 <footer class="save">
+<div class="footgrip" id="footgrip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag down to shrink or up to enlarge. Click to switch."></div>
 <label class="lbl f1"><span>File name</span><span class="row" style="gap:8px"><input id="fname" placeholder="MyOutfit"><span class="suffix">.dekcns.json</span></span></label>
 <label class="lbl f2"><span>Save folder <span class="help" tabindex="0" data-tip="Where the .dekcns.json is written. Leave empty to use a normal browser download.">?</span></span><span class="row" style="gap:8px"><input id="sdir" class="mono" style="font-size:12.5px" placeholder="Full folder path, e.g. D:\Mods\Cosmetics (empty = browser download)"><button id="browse" type="button">Browse...</button></span></label>
 <button id="save" class="primary" type="button">Save .dekcns.json</button>
@@ -295,43 +337,118 @@ function materialWarnings(v){
 
 function problems(){
   const found = [], ids = new Set();
+  const add = (text, target) => { if (!found.some(f => f.text === text)) found.push({text, target}); };
   state.outfits.forEach((o, i) => {
     const at = "Outfit " + (i + 1) + ": ";
-    if (!o.UniqueFitID) found.push(at + "UniqueFitID is empty.");
-    if (ids.has(o.UniqueFitID)) found.push(at + "UniqueFitID is used twice.");
+    const card = n => "s" + n + (i ? "-" + i : "");
+    if (!o.UniqueFitID) add(at + "UniqueFitID is empty.", {card: card(1), key: "UniqueFitID"});
+    if (ids.has(o.UniqueFitID)) add(at + "UniqueFitID is used twice.", {card: card(1), key: "UniqueFitID"});
     ids.add(o.UniqueFitID);
-    for (const k of ["DisplayName","Description","OutfitImage"]) if (!o[k]) found.push(at + k + " is empty.");
-    if (!o.variants.length) found.push(at + "add at least one model.");
+    for (const k of ["DisplayName","Description","OutfitImage"]) if (!o[k]) add(at + k + " is empty.", {card: card(1), key: k});
+    if (!o.variants.length) add(at + "add at least one model.", {card: card(2)});
     o.variants.forEach((v, n) => {
-      if (!v.Mesh) found.push(at + "model " + (n + 1) + " has no mesh.");
-      materialWarnings(v).forEach(w => found.push(at + w));
-      if (v.Mesh && SCAN.meshes.length && !meshInfo(v.Mesh)) found.push(at + "model " + (n + 1) + " uses " + v.Mesh.split(".").pop() + ", which was not found in the scanned folder (a different folder, renamed, moved or deleted).");
+      const here = {card: card(2), v};
+      if (!v.Mesh) add(at + "model " + (n + 1) + " has no mesh.", Object.assign({key: "Mesh"}, here));
+      materialWarnings(v).forEach(w => add(at + w, here));
+      if (v.Mesh && SCAN.meshes.length && !meshInfo(v.Mesh)) add(at + "model " + (n + 1) + " uses " + v.Mesh.split(".").pop() + ", which was not found in the scanned folder (a different folder, renamed, moved or deleted).", Object.assign({key: "Mesh"}, here));
       if (!o.advanced) return;
-      if (v.Materials.some(Boolean) && !v.Materials.every(Boolean)) found.push(at + "model " + (n + 1) + " has an empty material slot.");
-      v.Parameters.forEach(p => { if (!p.ParamName) found.push(at + "a parameter has no ParamName."); });
+      if (v.Materials.some(Boolean) && !v.Materials.every(Boolean)) add(at + "model " + (n + 1) + " has an empty material slot.", here);
+      v.Parameters.forEach(p => { if (!p.ParamName) add(at + "a parameter has no ParamName.", here); });
     });
-    for (const [group, list] of Object.entries(o.UserConfigs)) list.forEach(c => {
+    for (const [group, list] of Object.entries(o.UserConfigs)) list.forEach((c, idx) => {
       const name = at + group + " '" + c.DisplayName + "'";
-      if (c.ControlledBy && !list.some(x => x !== c && x.DisplayName === c.ControlledBy)) found.push(name + " is ControlledBy '" + c.ControlledBy + "', which does not exist.");
-      if (!c.DisplayName) found.push(at + group + " entry has no DisplayName.");
-      if (group === "ShapeKeys" && !c.ShapeKeyName) found.push(name + " has no ShapeKeyName.");
-      if ("ParamName" in c && !c.ParamName) found.push(name + " has no ParamName.");
+      const row = (extra) => Object.assign({card: card(group === "TextureOptions" ? 5 : 6), ctl: c}, extra);
+      if (c.ControlledBy && !list.some(x => x !== c && x.DisplayName === c.ControlledBy)) add(name + " is ControlledBy '" + c.ControlledBy + "', which does not exist.", row({adv: "adv:" + group + ":" + idx}));
+      if (!c.DisplayName) add(at + group + " entry has no DisplayName.", row({key: "DisplayName"}));
+      if (group === "ShapeKeys" && !c.ShapeKeyName) add(name + " has no ShapeKeyName.", row({key: "ShapeKeyName"}));
+      if ("ParamName" in c && !c.ParamName) add(name + " has no ParamName.", row({key: "ParamName"}));
       if (group === "TextureOptions") {
-        if (!c.Textures.length) found.push(name + " has no textures.");
-        if (c.Textures.some(t => !t)) found.push(name + " has an empty texture.");
+        if (!c.Textures.length) add(name + " has no textures.", row());
+        if (c.Textures.some(t => !t)) add(name + " has an empty texture.", row());
         const boss = list.find(x => x !== c && x.DisplayName === c.ControlledBy);
-        if (boss && boss.Textures.length !== c.Textures.length) found.push(name + " needs as many textures as '" + boss.DisplayName + "'.");
+        if (boss && boss.Textures.length !== c.Textures.length) add(name + " needs as many textures as '" + boss.DisplayName + "'.", row());
       }
     });
   });
-  return unique(found);
+  return found;
+}
+
+// Jump to the place where a problem can be fixed, open it, scroll to it and light it up for a moment.
+function goFix(t){
+  if (t.ctl) openCtl.add(t.ctl);
+  if (t.adv) panelState.set(t.adv, true);
+  if (t.ctl || t.adv) render();
+  let scope = null;
+  if (t.ctl) scope = [...document.querySelectorAll(".optwrap")].find(w => w._c === t.ctl);
+  else if (t.v) scope = [...document.querySelectorAll(".item")].find(w => w._v === t.v);
+  scope = scope || $(t.card);
+  if (!scope) return;
+  let target = scope, input = null;
+  if (t.key) {
+    input = scope.querySelector('[data-key="' + t.key + '"]');
+    if (input) target = input.closest(".lbl") || input;
+  }
+  target.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center"});
+  target.classList.remove("flashfix"); void target.offsetWidth; target.classList.add("flashfix");
+  setTimeout(() => target.classList.remove("flashfix"), 2700);
+  if (input) input.focus({preventScroll: true});
 }
 
 const output = () => JSON.stringify(state.outfits.map(toJson), null, 4);
+// Shows the JSON. Whatever changed since last time is scrolled into view and lit up for a couple of seconds.
+let lastOut = null;
+function showPreview(next){
+  if (next === lastOut) return;
+  const pre = $("preview"), prev = lastOut;
+  lastOut = next;
+  if (prev === null) { pre.textContent = next; return; }
+  const a = prev.split("\n"), b = next.split("\n");
+  let p = 0;
+  while (p < a.length && p < b.length && a[p] === b[p]) p++;
+  let q = 0;
+  while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+  let from = p, to = b.length - q;
+  const loose = l => l.replace(/,\s*$/, "");
+  if (a.length - p - q === 0 && to > from) {
+    // something was only added: slide the lit block so it covers the whole new entry (not the brace and comma around it)
+    while (to < b.length && loose(b[from]) === loose(b[to])) { from++; to++; }
+  } else if (to <= from) { from = Math.max(0, p - 1); to = Math.min(b.length, p + 1); }  // something was removed: light up the spot
+  const head = b.slice(0, from).join("\n"), tail = b.slice(to).join("\n");
+  const nodes = [head ? head + "\n" : ""];
+  const marks = [];
+  const lit = (text) => { const mk = el("mark", {className: "chg", textContent: text}); marks.push(mk); return mk; };
+  const single = to - from === 1 && a.length - p - q === 1;  // one line edited: light only the value that changed
+  b.slice(from, to).forEach((line, n, all) => {
+    const m = /^(\s*)(.*?)(\s*)$/.exec(line);  // only the text is lit, not the indentation around it
+    const kv = single && /^("[^"]*":\s*)(.*?)(,?)$/.exec(m[2]);
+    if (!m[2]) nodes.push(line);
+    else if (kv && kv[2]) nodes.push(m[1] + kv[1], lit(kv[2]), kv[3] + m[3]);
+    else nodes.push(m[1], lit(m[2]), m[3]);
+    if (n < all.length - 1) nodes.push("\n");
+  });
+  nodes.push(tail ? "\n" + tail : "");
+  pre.replaceChildren(...nodes);
+  if (marks.length) {
+    // bring what changed to the middle of the pane, and sideways into view
+    const first = marks[0], last = marks[marks.length - 1];
+    const top0 = first.offsetTop, bottom0 = last.offsetTop + last.offsetHeight;
+    const left0 = Math.min(...marks.map(m => m.offsetLeft));
+    const tall = bottom0 - top0 > pre.clientHeight * 0.9;
+    const top = tall ? top0 - 8 : (top0 + bottom0) / 2 - pre.clientHeight / 2;
+    const out = left0 < pre.scrollLeft || left0 > pre.scrollLeft + pre.clientWidth * 0.55;
+    pre.scrollTo({top: Math.max(0, top), left: out ? Math.max(0, left0 - 24) : pre.scrollLeft,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  }
+}
 function refresh(){
-  $("preview").textContent = output();
+  showPreview(output());
   const found = problems();
-  $("problems").replaceChildren(...(found.length ? found.map(p => el("li", {textContent: p})) : [el("li", {className: "ok", textContent: "No problems found."})]));
+  $("probhint").hidden = !found.length;
+  $("problems").replaceChildren(...(found.length ? found.map(p => el("li", {className: "fix"},
+    el("button", {type: "button", className: "prob", title: "Click to jump to where you can fix this", onclick: () => goFix(p.target)},
+      el("span", {className: "ic", textContent: "\u26A0", "aria-hidden": "true"}),
+      el("span", {className: "tx", textContent: p.text}),
+      el("span", {className: "go", textContent: "Fix \u203A"})))) : [el("li", {className: "ok", textContent: "No problems found."})]));
   const o = state.outfits[0];
   if (o) {
     const names = morphNames(o.variants.map(v => meshInfo(v.Mesh)).filter(Boolean));
@@ -356,6 +473,7 @@ function field(label, control, tip){
 }
 function text(obj, key, list, rebuild){
   const i = el("input", {value: obj[key] || ""});
+  i.dataset.key = key;
   if (list) i.setAttribute("list", list);
   i.oninput = () => { obj[key] = i.value.trim() === "" ? "" : i.value; refresh(); };
   if (rebuild) i.onchange = () => setTimeout(render);  // after focus has moved
@@ -369,6 +487,7 @@ function number(obj, key, whole){
 function select(obj, key, options, rebuild){
   const s = el("select", {}, ...options.map(o => el("option", {value: o, textContent: o || "(none)"})));
   s.value = obj[key] === undefined ? "" : obj[key];
+  s.dataset.key = key;
   s.onchange = () => { obj[key] = s.value; changed(rebuild); };
   return s;
 }
@@ -377,6 +496,7 @@ function textureSelect(obj, key){
   const s = el("select", {}, el("option", {value: "", textContent: paths.length ? "(choose an image)" : "No images found in this folder"}),
     ...paths.map(p => el("option", {value: p, textContent: p.split(".").pop() + "  -  " + p.slice(0, p.lastIndexOf("/"))})));
   s.value = obj[key] || "";
+  s.dataset.key = key;
   s.onchange = () => { obj[key] = s.value; refresh(); };
   return s;
 }
@@ -439,15 +559,6 @@ async function loadFModelFile(file, path){
     render();
   } catch (e) { alert("Could not read that file: " + e.message); }
 }
-function fmodelButton(path){
-  const input = el("input", {type: "file", accept: ".json"});
-  input.onchange = async () => { await loadFModelFile(input.files[0], path); input.value = ""; };
-  const zone = el("div", {className: "dropzone", tabIndex: 0}, "Drop the material's FModel .json here, or click to choose", input);
-  zone.dataset.material = path;
-  zone.onclick = e => { if (e.target !== input) input.click(); };
-  zone.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
-  return zone;
-}
 function picker(params, apply){
   const s = el("select", {}, el("option", {value: "", textContent: params.length ? "Fill from material parameter... (" + params.length + " found)" : "No parameters found: type the name"}),
     ...params.map((p, i) => el("option", {value: i, textContent: p.type + " | " + p.name + " | " + p.association + " " + p.layer})));
@@ -474,9 +585,9 @@ const structuredCopy = v => JSON.parse(JSON.stringify(v));
 
 const KINDS = {
   ShapeKeys: {badge: "SHAPE KEY", cls: "k-shape", noun: "Shape key slider", plain: "Body slider"},
-  MaterialToggles: {badge: "SWITCH", cls: "k-switch", noun: "On/off switch for a material", plain: "Show/hide switch"},
-  ScalarControls: {badge: "SLIDER", cls: "k-slider", noun: "Number slider for a material", plain: "Number slider"},
-  VectorControls: {badge: "COLOUR", cls: "k-colour", noun: "Colour for a material", plain: "Colour picker"},
+  MaterialToggles: {badge: "MATERIAL TOGGLE", cls: "k-switch", noun: "Material Toggle (show/hide a material)", plain: "Show/hide a material"},
+  ScalarControls: {badge: "SCALAR CONTROL (SLIDER)", cls: "k-slider", noun: "Scalar Control (Slider)", plain: "Number slider"},
+  VectorControls: {badge: "VECTOR CONTROL (COLOUR)", cls: "k-colour", noun: "Vector Control (Colour)", plain: "Colour picker"},
   TextureOptions: {badge: "TEXTURE", cls: "k-texture", noun: "Texture choice", plain: "Texture selector"}
 };
 const BLANK = {
@@ -541,7 +652,6 @@ function advancedModel(outfit, v){
     const mat = text(v.Materials, i, "dl-mat", true);
     kids.push(field("Slot " + i + (info && info.slots[i] && info.slots[i].name ? ", " + info.slots[i].name : ""),
       el("div", {className: "row"}, mat, el("label", {className: "tick"}, hidden, el("span", {textContent: "hide"})))));
-    if (v.Materials[i]) kids.push(field("Load FModel JSON for this material", fmodelButton(v.Materials[i])));
   }
   kids.push(el("div", {className: "row wrap g8"},
     button("+ Material slot", () => v.Materials.push("")),
@@ -570,6 +680,7 @@ function modelItem(outfit, v, n){
       el("span", {className: "meta", textContent: meta}),
       el("div", {style: "flex:0 0 200px"}, field("Model name", text(v, "Name"), "Name players see when switching between models. Only used when there is more than one.")),
       button("Remove", () => outfit.variants.splice(n, 1))));
+  item._v = v;
   warns.forEach(w => item.append(el("p", {className: "warn", textContent: w + " Assign one in Unreal and press Refresh, or fill it in with the Advanced option below."})));
   if (lost) item.append(el("p", {className: "warn", textContent: "This mesh path was not found in the scanned folder. If you opened a file made for another folder, or the mesh was renamed, moved or deleted, fix the path above or remove the model. If the path is correct you can leave it as it is, but the material and shape key lists will be empty for it."}));
   if (outfit.advanced) item.append(advancedModel(outfit, v));
@@ -643,6 +754,14 @@ function control(list, type, slot, p){
   else { c.Min = p.value.map(x => Math.min(0, Math.floor(x))); c.Max = p.value.map(x => Math.max(1, Math.ceil(x))); }
   return c;
 }
+// A dropped FModel .json that lands on a material panel is applied to that material.
+const withMaterial = (path, node) => { if (path) node.dataset.material = path; return node; };
+// Opens a control in step 6 (Player options), scrolls to it and lights it up.
+function goToControl(index, group, c){
+  optFilter = "";
+  panelState.set("optgrp" + index + group, true);
+  goFix({ctl: c, card: "s6" + (index ? "-" + index : "")});
+}
 function materialsCard(o, index){
   const slots = slotsOf(o.variants[0]);
   const kids = [];
@@ -662,24 +781,45 @@ function materialsCard(o, index){
         el("div", {className: "cap " + type.toLowerCase(), textContent: type === "Scalar" ? "NUMBERS (SCALAR)" : "COLOURS (VECTOR)"}),
         hint(type === "Scalar" ? "Single numbers, such as roughness. Tick one to give players a slider."
           : "Four numbers, usually a colour. Tick one to let players change it."),
-        found.size ? el("div", {style: "margin-top:8px"}, ...[...found.values()].map(p => tick(
-          p.name + (p.association === "Global" ? "" : " (" + p.association + " " + p.layer + ")"),
-          o.UserConfigs[group].some(same(p)),
-          on => {
-            if (!on) { o.UserConfigs[group] = o.UserConfigs[group].filter(c => !same(p)(c)); return; }
-            o.UserConfigs[group].push(control(o.UserConfigs[group], type, slot, p));
-          }))) : el("p", {className: "empty", style: "margin-top:8px", textContent: "None found."}));
+        found.size ? el("div", {style: "margin-top:8px"}, ...[...found.values()].map(p => {
+          const made = o.UserConfigs[group].find(same(p));
+          return el("div", {className: "tickrow"}, tick(
+            p.name + (p.association === "Global" ? "" : " (" + p.association + " " + p.layer + ")"),
+            !!made,
+            on => {
+              if (!on) { o.UserConfigs[group] = o.UserConfigs[group].filter(c => !same(p)(c)); return; }
+              o.UserConfigs[group].push(control(o.UserConfigs[group], type, slot, p));
+            }),
+            made ? el("button", {type: "button", className: "goto", textContent: "Go to \u203A",
+              title: "Jump to this control in Player options (step 6)", onclick: () => goToControl(index, group, made)}) : null);
+        })) : el("p", {className: "empty", style: "margin-top:8px", textContent: "None found."}));
     });
     const title = [el("span", {className: "badge slot", textContent: "SLOT " + slot.index}),
       el("span", {textContent: slot.name || "Material " + slot.index}),
       el("span", {className: "mono meta", textContent: slot.material.split(".").pop()})];
     if (!slot.material) title.push(el("span", {className: "badge warnbadge", textContent: "NO MATERIAL"}));
-    kids.push(panel("slot" + index + ":" + slot.index, title, true,
+    const toggles = o.UserConfigs.MaterialToggles;
+    const tog = toggles.find(c => c.MaterialIndex === slot.index);
+    if (tog) title.push(el("span", {className: "badge k-switch", textContent: tog.Value ? "VISIBLE BY DEFAULT" : "HIDDEN BY DEFAULT"}));
+    const slotLabel = slot.name || "Material " + slot.index;
+    const vis = el("div", {className: "visrow"},
+      el("label", {className: "tick"}, check(!!tog, on => {
+        if (on) toggles.push(Object.assign(BLANK.MaterialToggles(), {DisplayName: uniqueName(toggles, slotLabel),
+          Description: "Show or hide " + slotLabel, MaterialIndex: slot.index}));
+        else o.UserConfigs.MaterialToggles = toggles.filter(c => c.MaterialIndex !== slot.index);
+      }, true), el("span", {className: "vt", textContent: "Default Visibility"}),
+        el("span", {className: "hint inl", textContent: "(Players can toggle on/off this material in game)"})),
+      tog ? el("div", {className: "row g8 wrap"}, el("span", {className: "meta", textContent: "Starts:"}),
+        chip("Visible", tog.Value, () => { tog.Value = true; }), chip("Hidden", !tog.Value, () => { tog.Value = false; })) : null,
+      tog ? el("div", {className: "grid c2", style: "flex:1 1 100%"},
+        field("Name in the menu", text(tog, "DisplayName", null, true), "The name players see for this switch in the CNS menu."),
+        field("Short description", Object.assign(text(tog, "Description"), {placeholder: "e.g. Show or hide the jacket"}), "The tooltip players see when they hover over the switch.")) : null);
+    kids.push(withMaterial(slot.material, panel("slot" + index + ":" + slot.index, title, true,
       slot.material ? null : el("p", {className: "warn", style: "margin:0", textContent: "No material assigned. Set one in Unreal, then press Refresh."}),
-      slot.material ? grid(2, ...cols) : null,
-      slot.material ? field("Load FModel JSON", fmodelButton(slot.material), "Optional: an FModel export of this material, to list parameters the scan could not read.") : null));
+      vis,
+      slot.material ? grid(2, ...cols) : null)));
   });
-  return card("s4" + (index ? "-" + index : ""), 4, "Materials", "Tick the settings players can change. Each one becomes a control in step 6.", [], ...kids);
+  return card("s4" + (index ? "-" + index : ""), 4, "Materials", "Tick the settings players can change. Each one becomes a control in step 6. Default Visibility adds an on/off switch for a whole material. Missing a parameter? Drop that material's FModel .json anywhere on this page.", [], ...kids);
 }
 
 /* ---------- player options ---------- */
@@ -768,16 +908,11 @@ function controlEditor(o, group, c, i){
     const bits = [field("Material slot (MaterialIndex)", slotSelect(o, c), "Which material slot on the mesh this changes. The first slot is 0.")];
     if ("ParamName" in c) bits.push(field("Setting (ParamName)", combo(c, "ParamName", "Click to choose, or type the name",
       () => unique(found.map(p => p.name)), name => { const s = found.find(p => p.name === name); if (s) useParam(s); },
-      "No parameters found for this material. Type the name, or drop the material's FModel .json below."),
+      "No parameters found for this material. Type the name, or drop the material's FModel .json anywhere on this page."),
       "The parameter's name inside the material. Click the box to list this material's parameters, or type one. Must match exactly, including capitals."));
     kids.push(grp("WHAT IT CHANGES", grid(2, ...bits),
       "ParamName" in c ? el("div", {style: "margin-top:14px"}, field("Fill from the material",
-        picker(found, useParam), "Optional shortcut: pick a parameter and the setting, association and layer are filled in."),
-        (() => {
-          const slot = slotsOf(o.variants[0]).find(x => x.index === c.MaterialIndex);
-          return slot && slot.material ? el("div", {style: "margin-top:14px"}, field("Missing a parameter?", fmodelButton(slot.material),
-            "The editor does not always report every parameter, especially layered ones. Export the material from FModel as .json and drop it here to add them all.")) : null;
-        })()) : null));
+        picker(found, useParam), "Optional shortcut: pick a parameter and the setting, association and layer are filled in.")) : null));
   }
   const advanced = [];
   if ("ParamName" in c) advanced.push(grid(2,
@@ -793,8 +928,8 @@ function controlEditor(o, group, c, i){
       field("Step", number(c, "Step"), "How much the value changes with each notch of the slider."),
       field("Starts at", number(c, "Value"), "Where the slider starts before the player moves it."))));
   if (group === "MaterialToggles")
-    kids.push(grp("STARTING STATE", el("label", {className: "tick"}, check(c.Value, x => c.Value = x),
-      el("span", {textContent: "Visible until the player switches it off"}))));
+    kids.push(grp("DEFAULT VISIBILITY", el("label", {className: "tick"}, check(c.Value, x => c.Value = x, true),
+      el("span", {textContent: "Visible by default (players can toggle this material on/off in game)"}))));
   if (group === "VectorControls") {
     kids.push(grp("STARTING COLOUR", colourValue(c)));
     kids.push(grp("WHICH SLIDERS PLAYERS GET", el("div", {className: "row wrap", style: "gap:8px 24px"},
@@ -822,7 +957,7 @@ function controlEditor(o, group, c, i){
 }
 function optionSummary(group, c){
   if (group === "ShapeKeys" || group === "ScalarControls") return c.Min + " to " + c.Max + " · starts at " + c.Value;
-  if (group === "MaterialToggles") return "material " + c.MaterialIndex + " · starts " + (c.Value ? "on" : "off");
+  if (group === "MaterialToggles") return "material " + c.MaterialIndex + " · starts " + (c.Value ? "visible" : "hidden");
   if (group === "VectorControls") return "material " + c.MaterialIndex + " · starts " + toHex(c.Value).toUpperCase();
   const first = c.OptionNames[c.Value] || (c.Textures[c.Value] || "").split(".").pop() || "none";
   return c.Textures.length + " texture" + (c.Textures.length === 1 ? "" : "s") + " · default " + first;
@@ -838,7 +973,11 @@ function optionRow(o, group, c, i){
     el("span", {className: "sm", textContent: open ? "\u25BE" : "\u25B8", "aria-hidden": "true"}));
   head.setAttribute("aria-expanded", String(open));
   head.onclick = () => { open ? openCtl.delete(c) : openCtl.add(c); render(); };
-  return el("div", {className: "optwrap" + (open ? " open" : "")}, head, open ? controlEditor(o, group, c, i) : null);
+  const quick = group === "MaterialToggles" ? el("label", {className: "quick", title: "Visible when the outfit is first equipped"},
+    check(c.Value, x => c.Value = x, true), el("span", {textContent: "Visible by default"})) : null;
+  const wrap = el("div", {className: "optwrap" + (open ? " open" : "") + (quick ? " hasquick" : "")}, head, quick, open ? controlEditor(o, group, c, i) : null);
+  wrap._c = c;
+  return wrap;
 }
 function combo(obj, key, placeholder, source, onPick, emptyText){
   source = source || (() => SCAN.textures);
@@ -881,11 +1020,12 @@ function combo(obj, key, placeholder, source, onPick, emptyText){
 
 const GROUP_INFO = {
   ShapeKeys: ["Body sliders", "Players drag a slider to reshape the body."],
-  MaterialToggles: ["Show/hide switches", "Players turn a material on or off."],
-  ScalarControls: ["Number sliders", "Players adjust a number, such as roughness or glow."],
-  VectorControls: ["Colour pickers", "Players pick a colour for part of the outfit."]
+  ScalarControls: ["Scalar Controls (Sliders)", "Players adjust a number, such as roughness or glow."],
+  VectorControls: ["Vector Controls (Colours)", "Players pick a colour for part of the outfit."],
+  MaterialToggles: ["Material Toggles", "Players turn a material on or off."]
 };
 let optFilter = "";
+const grpPanel = (...args) => { const d = panel(...args); d.classList.add("optgrp"); return d; };
 function optionsCard(o, index){
   const groups = Object.keys(GROUP_INFO);
   const total = groups.reduce((n, g) => n + o.UserConfigs[g].length, 0);
@@ -896,8 +1036,8 @@ function optionsCard(o, index){
       row.dataset.name = [c.DisplayName, c.ParamName, c.ShapeKeyName].join(" ").toLowerCase();
       return row;
     });
-    return panel("optgrp" + index + g, [el("span", {className: "badge kind " + K.cls, textContent: K.badge}),
-      el("span", {textContent: GROUP_INFO[g][0] + " (" + rows.length + ")"}), hint(GROUP_INFO[g][1])], rows.length <= 6,
+    return grpPanel("optgrp" + index + g, [el("span", {className: "badge kind " + K.cls, textContent: K.badge}),
+      el("span", {textContent: GROUP_INFO[g][0] + " (" + rows.length + ")"}), hint(GROUP_INFO[g][1])], rows.length <= 6 || g === "MaterialToggles",
       el("div", {className: "stack"}, ...rows));
   });
   const applyFilter = () => {
@@ -1064,6 +1204,26 @@ document.addEventListener("keydown", e => {
   else if (k === "y") { e.preventDefault(); goTo(hpos + 1); }
 });
 
+/* ---------- resizable save bar ---------- */
+const foot = document.querySelector("footer.save"), fgrip = $("footgrip");
+try { foot.classList.toggle("compact", localStorage.getItem("cns-builder-foot") !== "full"); } catch (e) { foot.classList.add("compact"); }
+const saveFoot = () => { try { localStorage.setItem("cns-builder-foot", foot.classList.contains("compact") ? "compact" : "full"); } catch (e) {} };
+let fdrag = null;
+fgrip.onpointerdown = e => { e.preventDefault(); fgrip.setPointerCapture(e.pointerId); fdrag = {y: e.clientY, moved: false}; fgrip.classList.add("drag"); };
+fgrip.onpointermove = e => {
+  if (!fdrag) return;
+  const dy = e.clientY - fdrag.y;
+  if (Math.abs(dy) > 10) { fdrag.moved = true; foot.classList.toggle("compact", dy > 0); }
+};
+fgrip.onpointerup = () => {
+  if (fdrag && !fdrag.moved) foot.classList.toggle("compact");
+  fdrag = null; fgrip.classList.remove("drag"); saveFoot();
+};
+fgrip.onkeydown = e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); foot.classList.toggle("compact"); saveFoot(); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); foot.classList.toggle("compact", e.key === "ArrowDown"); saveFoot(); }
+};
+
 /* ---------- resizable Live JSON panel ---------- */
 const side = $("side"), grip = $("grip");
 try { const w = +localStorage.getItem("cns-builder-sidew"); if (w) side.style.setProperty("--sidew", w + "px"); } catch (e) {}
@@ -1102,7 +1262,7 @@ document.addEventListener("drop", async e => {
       const path = (zone && zone.dataset.material) || Object.keys(SCAN.materials).find(m => wanted && m.split(".").pop() === wanted) ||
         (() => { const own = unique(slotsOf(state.outfits[0].variants[0]).map(x => x.material)); return own.length === 1 ? own[0] : ""; })();
       if (path) await loadFModelFile(file, path);
-      else alert("Could not tell which material " + file.name + " belongs to. Drop it onto that material's box in step 4 or in the texture settings.");
+      else alert("Could not tell which material " + file.name + " belongs to. Drop it onto that material's panel in step 4.");
     } else alert(file.name + " is not a CNS .json or an FModel material export.");
   }
   if (cns.length && confirm("Open " + names.join(", ") + " (" + cns.length + " outfit" + (cns.length === 1 ? "" : "s") + ") as the form? The current form will be replaced (you can undo this).")) openJson(cns);
@@ -1194,7 +1354,7 @@ $("refresh").onclick = async () => {
 };
 $("reset").onclick = () => { if (confirm("Discard this form and start from the folder scan?")) { state = {outfits: [newOutfit()]}; render(); } };
 $("save").onclick = async () => {
-  const issues = problems();
+  const issues = problems().map(f => f.text);
   if (issues.length && !confirm(issues.length + " warning(s):\n\n" + issues.slice(0, 8).join("\n") + "\n\nSave anyway?")) return;
   const typed = $("fname").value.trim().replace(/\.dekcns\.json$/i, "").replace(/\.json$/i, "");
   const name = (typed || SCAN.modName).replace(/[^\w\- ]/g, "_") + ".dekcns.json";
